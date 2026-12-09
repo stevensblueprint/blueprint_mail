@@ -19,6 +19,11 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** The stack's MailCognitoDomain output is a URL (https://auth.example.org); Amplify wants the host. */
+function cognitoHost(value: string): string {
+  return value.replace(/^https:\/\//i, "").replace(/\/$/, "");
+}
+
 /** `dev` is `import.meta.env.DEV`: only the development server may use the local dev user. */
 export function readAuthConfig(env: Record<string, unknown>, { dev }: { dev: boolean }): AuthConfig {
   const local = text(env.VITE_LOCAL_DEV_USER);
@@ -30,13 +35,13 @@ export function readAuthConfig(env: Record<string, unknown>, { dev }: { dev: boo
 
   const userPoolId = text(env.VITE_COGNITO_USER_POOL_ID);
   const clientId = text(env.VITE_COGNITO_CLIENT_ID);
-  const domain = text(env.VITE_COGNITO_DOMAIN);
+  const domain = cognitoHost(text(env.VITE_COGNITO_DOMAIN));
   const problems: string[] = [];
   if (!userPoolId) problems.push("VITE_COGNITO_USER_POOL_ID isn’t set.");
   else if (!USER_POOL_ID.test(userPoolId)) problems.push("VITE_COGNITO_USER_POOL_ID doesn’t look like a user pool ID (us-east-1_AbC123).");
   if (!clientId) problems.push("VITE_COGNITO_CLIENT_ID isn’t set.");
   else if (!CLIENT_ID.test(clientId)) problems.push("VITE_COGNITO_CLIENT_ID doesn’t look like an app client ID.");
   if (!domain) problems.push("VITE_COGNITO_DOMAIN isn’t set.");
-  else if (!HOST.test(domain)) problems.push("VITE_COGNITO_DOMAIN must be the host only, without https:// or a path.");
+  else if (!HOST.test(domain)) problems.push("VITE_COGNITO_DOMAIN must be the managed login host, such as auth.example.org, with no path.");
   return problems.length ? { mode: "misconfigured", problems } : { mode: "cognito", userPoolId, clientId, domain };
 }

@@ -95,7 +95,7 @@ Vite reads the `VITE_*` values when it builds or serves the app. Put local value
 | `VITE_LOCAL_DEV_USER` | Development server only: sign in to the local API as a seeded user. Production builds ignore it. | You |
 | `VITE_COGNITO_USER_POOL_ID` | The shared `blueprint-users` pool | CDK output `MailUserPoolId` |
 | `VITE_COGNITO_CLIENT_ID` | The `blueprint-mail-spa` app client | CDK output `MailUserPoolClientId` |
-| `VITE_COGNITO_DOMAIN` | Managed login host, **host only** | CDK output `MailCognitoDomain` with `https://` removed |
+| `VITE_COGNITO_DOMAIN` | Managed login host | CDK output `MailCognitoDomain`, pasted as is (the app drops the `https://`) |
 | `PORT`, `MAIL_API_PORT` | Dev server port and the local API port it proxies to (defaults 5178 and 8787). Command line only; `.env.local` doesn't set them. | You |
 
 To run a second copy side by side, start the API on another port (the backend reads `PORT`) and point the app at it. Vite allows one dev server per checkout unless you pass `--bypass-lock`:
@@ -146,7 +146,7 @@ Set these under Settings > Secrets and variables > Actions > Variables. None of 
 | --- | --- |
 | `VITE_COGNITO_USER_POOL_ID` | CDK output `MailUserPoolId` |
 | `VITE_COGNITO_CLIENT_ID` | CDK output `MailUserPoolClientId` |
-| `VITE_COGNITO_DOMAIN` | CDK output `MailCognitoDomain`, host only |
+| `VITE_COGNITO_DOMAIN` | CDK output `MailCognitoDomain`, as is |
 | `MAIL_WEB_DEPLOY_ROLE_ARN` | CDK output `MailWebDeployRoleArn` |
 | `MAIL_WEB_BUCKET` | CDK output `MailWebBucketName` |
 | `MAIL_WEB_DISTRIBUTION_ID` | CDK output `MailWebDistributionId` |

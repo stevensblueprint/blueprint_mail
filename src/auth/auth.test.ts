@@ -46,8 +46,17 @@ describe("readAuthConfig", () => {
   });
 
   it.each([
-    ["https://blueprint-mail.auth.us-east-1.amazoncognito.com"],
-    ["blueprint-mail.auth.us-east-1.amazoncognito.com/"],
+    ["https://auth.example.org", "auth.example.org"],
+    ["https://auth.example.org/", "auth.example.org"],
+    ["auth.example.org/", "auth.example.org"],
+  ])("takes the host from the stack's login URL output: %s", (domain, host) => {
+    const c = readAuthConfig({ ...COGNITO, VITE_COGNITO_DOMAIN: domain }, DEV);
+    expect(c.mode === "cognito" && c.domain).toBe(host);
+  });
+
+  it.each([
+    ["http://blueprint-mail.auth.us-east-1.amazoncognito.com"],
+    ["https://blueprint-mail.auth.us-east-1.amazoncognito.com/login"],
     ["blueprint-mail.auth.us-east-1.amazoncognito.com/login"],
     ["localhost"],
   ])("rejects a domain that is not a bare host: %s", (domain) => {
