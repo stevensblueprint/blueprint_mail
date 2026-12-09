@@ -1,0 +1,691 @@
+/* An open conversation: the subject and who it is with, status changes, the messages, then the
+   reply box pinned under them. Details open as a column on the right. Tokens only. */
+
+/*
+ * A conversation arriving fades in, in place: no rise, since moving between conversations is
+ * frequent and the pane doesn't go anywhere (0ms with reduced motion).
+ */
+.thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  animation: bp-fade var(--bp-fast) var(--bp-ease);
+}
+.thread[data-details] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.thread-main {
+  container: thread / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Header: titles on the left, status and details on the right */
+.thread-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "titles actions";
+  align-items: start;
+  gap: var(--bp-space-2) var(--bp-space-4);
+  padding: var(--bp-space-6) var(--bp-gutter) var(--bp-space-4);
+}
+.thread-back {
+  display: none;
+  grid-area: back;
+}
+.thread-titles {
+  grid-area: titles;
+  min-width: 0;
+}
+.thread-subject {
+  font-size: var(--bp-text-xl);
+  font-weight: var(--bp-weight-strong);
+  line-height: var(--bp-leading-tight);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.thread-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-width: 0;
+  margin-top: var(--bp-space-1);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.thread-meta-box {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-meta-sep {
+  flex: none;
+  opacity: 0.6;
+}
+.thread-meta-people {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  gap: var(--bp-space-1);
+}
+/* A narrow thread (details open on a small window): actions above the titles */
+@container thread (max-width: 600px) {
+  .thread-head {
+    grid-template-areas: "back actions" "titles titles";
+    padding: var(--bp-space-3) var(--bp-space-6) var(--bp-space-4);
+  }
+  .thread-actions {
+    justify-self: end;
+    margin-right: calc(-1 * var(--bp-space-2));
+  }
+  .thread-scroll {
+    padding-inline: var(--bp-space-6);
+  }
+  .thread-composer {
+    padding-inline: var(--bp-space-6);
+  }
+}
+
+.thread-scroll {
+  min-width: 0;
+  padding: 0 var(--bp-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.thread-inner {
+  display: grid;
+  /* minmax(0, 1fr): no message can widen the reading column past the pane. */
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--bp-measure);
+  margin: 0 auto;
+  padding-bottom: var(--bp-space-6);
+}
+.thread-inner > .bp-notice {
+  margin-bottom: var(--bp-space-3);
+}
+.thread-stale {
+  margin-bottom: var(--bp-space-2);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+
+/* Activity: status changes only */
+.thread-activity {
+  padding: var(--bp-space-1) 0 var(--bp-space-4);
+  border-bottom: 1px solid var(--bp-line);
+}
+.thread-activity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.thread-activity-toggle svg {
+  transition: transform var(--bp-fast) var(--bp-ease);
+}
+.thread-activity-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .thread-activity-toggle:hover {
+    color: var(--bp-ink);
+  }
+}
+
+/* Older messages of a long conversation: a quiet control above the first message shown */
+.thread-older {
+  display: grid;
+  justify-items: center;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-3) 0;
+  border-bottom: 1px solid var(--bp-line);
+}
+.thread-older > .bp-notice {
+  justify-self: stretch;
+}
+.thread-older-start {
+  margin: 0;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  text-align: center;
+}
+
+/* Messages: flat, separated by hairlines, the body indented under the name */
+.messages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.messages > li {
+  min-width: 0;
+  border-bottom: 1px solid var(--bp-line);
+}
+.messages > li:last-child {
+  border-bottom: 0;
+}
+.messages-event {
+  padding: var(--bp-space-3) 0;
+}
+.message {
+  display: grid;
+  min-width: 0;
+  padding: var(--bp-space-6) 0;
+}
+.message:focus {
+  outline: none;
+}
+.message-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+  min-width: 0;
+  min-height: 32px;
+}
+.message-from {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--bp-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-to,
+.message-address {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  white-space: nowrap;
+}
+/* "to ..." gives way before the name does; the time never moves */
+.message-to {
+  flex: 0 10 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The address shrinks first and keeps a few letters. With a mouse it shows on hover, so the
+   header reads as a name and a time at rest. */
+.message-address {
+  flex: 0 1000 auto;
+  min-width: 4ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) and (pointer: fine) {
+  .message-address {
+    opacity: 0;
+    transition: opacity var(--bp-fast) var(--bp-ease);
+  }
+  .message:hover .message-address,
+  .message:focus-within .message-address {
+    opacity: 1;
+  }
+}
+.message-time {
+  flex: none;
+  margin-left: auto;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.message-head .bp-icon-btn {
+  margin: -4px -8px -4px calc(-1 * var(--bp-space-2));
+}
+.message-send {
+  flex: none;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+  white-space: nowrap;
+}
+.message-send[data-bad] {
+  color: var(--bp-danger);
+}
+.message-content {
+  display: grid;
+  gap: var(--bp-space-3);
+  min-width: 0;
+  margin: var(--bp-space-2) 0 0 44px;
+}
+.message-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.message-notice svg {
+  width: 14px;
+  height: 14px;
+}
+.message-collapsed {
+  display: grid;
+  /* fit-content: a very long name gives way (with an ellipsis) instead of pushing the date out. */
+  grid-template-columns: 32px fit-content(40%) minmax(0, 1fr) auto;
+  gap: var(--bp-space-3);
+  align-items: center;
+  padding: var(--bp-space-4) var(--bp-space-2);
+  margin: 0 calc(-1 * var(--bp-space-2));
+  width: calc(100% + 2 * var(--bp-space-2));
+  border: 0;
+  border-radius: var(--bp-radius-row);
+  background: transparent;
+  color: inherit;
+  font-size: var(--bp-text-sm);
+  text-align: left;
+  transition: background-color var(--bp-fast) var(--bp-ease);
+}
+.message-collapsed-from {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--bp-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-collapsed-snippet {
+  overflow: hidden;
+  color: var(--bp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-collapsed time {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .message-collapsed:hover {
+    background: var(--bp-wash);
+  }
+}
+.message-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.message-files li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+/* A listed file: a download (a button), or only its name on a message flagged as spam. */
+.message-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 var(--bp-space-2);
+  border: 0;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-sunk);
+  color: var(--bp-ink-2);
+  font: inherit;
+  font-size: var(--bp-text-xs);
+  text-align: left;
+}
+button.message-file {
+  transition: box-shadow var(--bp-fast) var(--bp-ease), color var(--bp-fast) var(--bp-ease), transform var(--bp-fast) var(--bp-ease);
+}
+button.message-file:active:not([aria-disabled]) {
+  transform: scale(0.97);
+}
+button.message-file[aria-disabled="true"] {
+  cursor: progress;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.message-file:hover {
+    box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+    color: var(--bp-ink);
+  }
+  button.message-file:hover .message-file-icon {
+    color: var(--bp-ink);
+  }
+}
+.message-file > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-file .bp-num,
+.message-file-icon {
+  flex: none;
+  color: var(--bp-muted);
+}
+/* Wrapped rows sit 44 px apart, so the 44 px touch areas (.bp-touch) never overlap. */
+@media (pointer: coarse) {
+  .message-files {
+    row-gap: var(--bp-space-4);
+  }
+}
+
+/*
+ * The reply box, pinned under the messages. It grows with the reply up to 70% of the pane; past
+ * that the card keeps its size and only its text scrolls (compose.css), so its top edge, To and
+ * From stay in view above and the toolbar and Send stay put below.
+ */
+.thread-composer {
+  display: flex;
+  flex-direction: column;
+  max-height: 70%;
+  max-height: 70cqb;
+  /* Short of room (the welcome card above), the box takes what's left rather than pushing out of the pane. */
+  min-height: 0;
+  padding: var(--bp-space-3) var(--bp-gutter) var(--bp-space-5);
+}
+.thread-composer > * {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-width: var(--bp-measure);
+  margin: 0 auto;
+}
+
+/* Bodies */
+.mail-body {
+  display: grid;
+  gap: var(--bp-space-2);
+  min-width: 0;
+}
+.mail-frame {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+}
+.mail-text {
+  font-size: var(--bp-text-md);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mail-text-quoted {
+  padding-left: var(--bp-space-3);
+  border-left: 1px solid var(--bp-line-strong);
+  color: var(--bp-ink-2);
+}
+.mail-quote-toggle {
+  display: inline-grid;
+  place-items: center;
+  justify-self: start;
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-sunk);
+  color: var(--bp-muted);
+}
+.mail-quote-toggle[aria-expanded="true"] {
+  color: var(--bp-ink);
+}
+
+/* Loading and error states */
+.thread-state {
+  overflow-y: auto;
+  background: var(--bp-surface);
+}
+.thread-state > .thread-bar {
+  display: flex;
+  align-items: center;
+  min-height: var(--bp-bar);
+  padding: 0 var(--bp-space-2);
+}
+.thread-skeleton {
+  display: grid;
+  gap: var(--bp-space-3);
+  width: 100%;
+  max-width: var(--bp-measure);
+  margin: 0 auto;
+  padding: var(--bp-space-6) 0;
+}
+
+/* Details: the contact and their history */
+.details {
+  display: grid;
+  align-content: start;
+  width: var(--bp-details);
+  min-height: 0;
+  padding: var(--bp-space-5);
+  overflow-y: auto;
+  border-left: 1px solid var(--bp-line);
+  background: var(--bp-surface);
+}
+.details[data-layout="panel"] {
+  animation: bp-panel-in var(--bp-base) var(--bp-ease);
+}
+.details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+.details-head h2,
+.details h3 {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.details-head .bp-icon-btn {
+  margin-right: calc(-1 * var(--bp-space-2));
+}
+.details-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+  min-width: 0;
+  margin: var(--bp-space-4) 0;
+}
+.details-contact > div {
+  min-width: 0;
+}
+.details-name {
+  overflow: hidden;
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details-org {
+  overflow: hidden;
+  color: var(--bp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details-facts {
+  display: grid;
+  margin: 0;
+}
+.details-facts > div {
+  padding: var(--bp-space-2) 0;
+}
+.details-facts dt {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.details-facts dd {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.details .muted {
+  color: var(--bp-muted);
+}
+/* One line: the address ends in an ellipsis (full value on hover) and the copy button stays beside it */
+.details-email a {
+  display: block;
+  text-decoration: none;
+  min-width: 0;
+  line-height: 24px; /* a 24px target */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .details-email a:hover {
+    text-decoration: underline;
+  }
+}
+.details-email .bp-icon-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0 -6px 0 auto;
+}
+.details-email .bp-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.details-history {
+  margin-top: var(--bp-space-4);
+  padding-top: var(--bp-space-5);
+  border-top: 1px solid var(--bp-line);
+}
+.details-history ul {
+  display: grid;
+  gap: var(--bp-space-1);
+  margin: var(--bp-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.details-history a {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: var(--bp-space-2);
+  align-items: center;
+  min-height: 36px;
+  margin: 0 calc(-1 * var(--bp-space-2));
+  padding: 0 var(--bp-space-2);
+  border-radius: var(--bp-radius-md);
+  color: var(--bp-ink);
+  text-decoration: none;
+  transition: background-color var(--bp-fast) var(--bp-ease);
+}
+.details-history .bp-status-glyph {
+  width: 16px;
+  height: 16px;
+}
+.details-history-subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details-history time {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.details-history > p {
+  margin-top: var(--bp-space-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .details-history a:hover {
+    background: var(--bp-wash);
+  }
+}
+.details[data-layout="page"] {
+  width: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+}
+
+/* Below 1280px the panel opens over the thread instead of squeezing it */
+@media (max-width: 1279px) {
+  .thread[data-details] {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .details[data-layout="panel"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    max-width: calc(100% - var(--bp-space-8));
+    border-left: 0;
+    box-shadow: var(--bp-overlay);
+  }
+}
+
+/* Phone: a 52px bar (back, status, details), then the subject; white throughout */
+@media (max-width: 759px) {
+  .thread-head {
+    grid-template-areas: "back actions" "titles titles";
+    gap: 0;
+    padding: var(--bp-space-2) var(--bp-space-2) 0 var(--bp-space-1);
+  }
+  .thread-back {
+    display: block;
+  }
+  .thread-head .bp-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .thread-actions {
+    justify-self: end;
+    min-height: 44px;
+  }
+  .thread-titles {
+    padding: var(--bp-space-1) var(--bp-space-3) var(--bp-space-3);
+  }
+  .thread-scroll {
+    padding: 0 var(--bp-space-4);
+  }
+  .message-content {
+    margin-left: 0;
+    margin-top: var(--bp-space-3);
+  }
+  .message-address {
+    display: none;
+  }
+  .message-collapsed {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .message-collapsed-snippet {
+    display: none;
+  }
+  .thread-composer {
+    padding: var(--bp-space-2) var(--bp-space-3) calc(var(--bp-space-4) + env(safe-area-inset-bottom));
+  }
+}
+
+/* The reply box's place while its code loads (it is a separate chunk): the composer's card, empty. */
+.reply-loading {
+  /* The resting reply box: one placeholder line and its tool row */
+  min-height: 88px;
+  border-radius: var(--bp-radius-xl);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-raise);
+}

@@ -1,0 +1,211 @@
+/*
+ * Blueprint Mail design tokens.
+ *
+ * Brand anchors shared with other Blueprint apps: blue #0078e8, light blue #95c9ff,
+ * ink #202329 and Inter. The layout uses a cool off-white ground, white panels split by
+ * 1px hairlines and quiet type. Components read only these variables, so another Blueprint
+ * app can import this file on its own.
+ *
+ * Each colour has one job, and nothing outside this file adds another:
+ *   Blue: the unread dot and the focus ring (--bp-blue); Send and links (--bp-action).
+ *   Orange: Needs response only. Green: Resolved and a confirmed send. Red: errors only.
+ *   Mailbox hues: the sidebar dot, the row dot on All mailboxes, the ring on a team member's avatar.
+ *   Avatar tints: initials, picked per address.
+ * Selection and hover are neutral ink washes, never blue.
+ *
+ * Contrast (checked against white and --bp-ground):
+ *   --bp-ink 15.7:1, --bp-ink-2 7.9:1, --bp-muted 5.4:1 / 5.0:1, --bp-action 5.5:1,
+ *   white on --bp-action 5.5:1. --bp-blue (4.3:1) is for marks and rings, never small text.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-600.woff2") format("woff2");
+}
+
+:root {
+  /* Brand */
+  --bp-blue: #0078e8;
+  --bp-blue-light: #95c9ff;
+
+  /* Surfaces */
+  --bp-ground: #f4f6f8;
+  --bp-surface: #ffffff;
+  --bp-sunk: #eef1f4;
+  --bp-hover: #f3f5f7;
+  /* Light blue: text selection, and the hover on a white button over the blue field */
+  --bp-selected: #e8f2fd;
+  /* The open row and the current sidebar item, and their hover: ink washes over any ground */
+  --bp-current: rgb(32 35 41 / 0.055);
+  --bp-wash: rgb(32 35 41 / 0.035);
+
+  /* Lines */
+  --bp-line: #e6e8ec;
+  --bp-line-strong: #d5dbe2;
+
+  /* Text */
+  --bp-ink: #202329;
+  --bp-ink-2: #4b525c;
+  --bp-muted: #636b77;
+  --bp-placeholder: #8b939e;
+
+  /* Blue: the unread dot and focus (--bp-blue), Send and links (--bp-action) */
+  --bp-accent: var(--bp-blue);
+  --bp-accent-ink: #0068cc;
+  --bp-action: #0068cc;
+  --bp-action-hover: #005bb3;
+  --bp-action-ink: #ffffff;
+  --bp-focus: #0078e8;
+
+  /* Status (glyph colour, then text colour and tint). Waiting is grey. */
+  --bp-needs: #ea580c;
+  --bp-needs-ink: #b43e0c;
+  --bp-needs-tint: #fff1e6;
+  --bp-needs-tint-hover: #ffe7d6;
+  --bp-waiting: #636b77;
+  --bp-waiting-ink: #4b525c;
+  --bp-waiting-tint: #eef1f4;
+  --bp-resolved: #16a34a;
+  --bp-resolved-ink: #157a3a;
+  --bp-resolved-tint: #eaf6ee;
+  --bp-danger: #c0362c;
+  --bp-danger-tint: #fdf0ee;
+
+  /*
+   * Mailbox hues (Tailwind 500 to 600): the sidebar dot, the row dot on All mailboxes and the ring on
+   * a team member's avatar. Marks only, never text. On white: hello 3.74:1, npo 4.23:1,
+   * sponsor 3.53:1, design 3.27:1 (gold, darker than yellow-600 to clear 3:1).
+   */
+  --bp-mb-hello: #0d9488;
+  --bp-mb-npo: #8b5cf6;
+  --bp-mb-sponsor: #ec4899;
+  --bp-mb-design: #b7860b;
+  --bp-mb-other: #8b939e;
+
+  /* Avatar tints: eight fill and ink pairs, picked per address by a stable hash (avatarTint in lib/format) */
+  --bp-tint-1: #e1eeff;
+  --bp-tint-1-ink: #35547b;
+  --bp-tint-2: #d9f2f9;
+  --bp-tint-2-ink: #095d6c;
+  --bp-tint-3: #daf3ed;
+  --bp-tint-3-ink: #0f6054;
+  --bp-tint-4: #e3f2e0;
+  --bp-tint-4-ink: #3b5d34;
+  --bp-tint-5: #f4ecd8;
+  --bp-tint-5-ink: #63501a;
+  --bp-tint-6: #fde8dd;
+  --bp-tint-6-ink: #73452b;
+  --bp-tint-7: #fee6ec;
+  --bp-tint-7-ink: #744051;
+  --bp-tint-8: #f1e9fc;
+  --bp-tint-8-ink: #5c4774;
+
+  /*
+   * Brand field: the website's blue ground, for sign-in and the other full-page states.
+   * #0078e8 gives white text only 4.3:1, so a field that carries text uses the action blue (5.4:1).
+   */
+  --bp-field: var(--bp-action);
+  --bp-field-ink: #ffffff;
+  /* Hover and pressed fills on the field darken it, so white text stays above 4.5:1 */
+  --bp-field-hover: rgb(32 35 41 / 0.2);
+  /* The ground around the framed window, a pale wash of --bp-blue-light (index.html theme-color matches) */
+  --bp-frame-ground: #e3eef9;
+
+  --bp-mark: #fff0a8;
+
+  /* Type: one family; numbers use tabular figures */
+  --bp-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bp-text-xs: 0.8125rem; /* 13px: meta, counts, ages */
+  --bp-text-sm: 0.875rem; /* 14px: body, rows, controls */
+  --bp-text-md: 0.9375rem; /* 15px: message body */
+  --bp-text-lg: 1.125rem; /* 18px: pane titles */
+  --bp-text-xl: 1.375rem; /* 22px: thread subject */
+  --bp-text-lead: 1.0625rem; /* 17px: copy on full-page states */
+  --bp-text-display: clamp(2rem, 3.4vw, 3rem); /* 32 to 48px: full-page headings on the blue field only */
+  --bp-leading: 1.45;
+  --bp-leading-tight: 1.25;
+  --bp-weight-regular: 400;
+  --bp-weight-medium: 500;
+  --bp-weight-strong: 600;
+
+  /* Space: 4px steps */
+  --bp-space-1: 4px;
+  --bp-space-2: 8px;
+  --bp-space-3: 12px;
+  --bp-space-4: 16px;
+  --bp-space-5: 20px;
+  --bp-space-6: 24px;
+  --bp-space-8: 32px;
+  --bp-space-10: 40px;
+
+  /* Radius: small and nested (row 8 inside panel 12) */
+  --bp-radius-xs: 4px;
+  --bp-radius-sm: 6px;
+  --bp-radius-md: 8px;
+  --bp-radius-lg: 12px;
+  --bp-radius-row: 10px; /* list rows, sidebar items, New email */
+  --bp-radius-xl: 16px; /* the framed window and the phone sheets */
+  --bp-radius-full: 999px;
+
+  /* Elevation: resting panels use a hairline only */
+  --bp-ring: 0 0 0 1px rgb(32 35 41 / 0.07);
+  /* A white control on a grey ground: the hairline and a contact shadow */
+  --bp-lift: 0 0 0 1px rgb(32 35 41 / 0.07), 0 1px 2px rgb(32 35 41 / 0.05);
+  /* The reply box while it has focus: a firmer hairline over --bp-raise */
+  --bp-raise-focus: 0 0 0 1px rgb(32 35 41 / 0.16), 0 1px 2px rgb(32 35 41 / 0.05),
+    0 16px 32px -20px rgb(32 35 41 / 0.22);
+  --bp-raise: 0 0 0 1px rgb(32 35 41 / 0.07), 0 1px 2px rgb(32 35 41 / 0.05),
+    0 16px 32px -20px rgb(32 35 41 / 0.22);
+  --bp-overlay: 0 0 0 1px rgb(32 35 41 / 0.08), 0 4px 8px rgb(32 35 41 / 0.06),
+    0 24px 48px -16px rgb(32 35 41 / 0.28);
+
+  /* Layout */
+  --bp-rail: 232px;
+  --bp-rail-icons: 60px;
+  --bp-list: 416px;
+  --bp-details: 288px;
+  /* The thread's side margin and the most a message line runs */
+  --bp-gutter: 40px;
+  --bp-measure: 680px;
+  --bp-bar: 52px;
+  --bp-row-min: 64px;
+  --bp-target: 32px;
+
+  /*
+   * Motion: ease-out everywhere (fast response, soft landing); exits use a shorter step than
+   * entrances. fast: hovers, presses, things leaving; base: panels, menus, rows closing a gap;
+   * slow: the phone sheet rising. All are 0ms under reduced motion, and so is script-driven motion
+   * (lib/motion.ts reads these).
+   */
+  --bp-ease: cubic-bezier(0.2, 0, 0, 1);
+  --bp-fast: 140ms;
+  --bp-base: 200ms;
+  --bp-slow: 240ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bp-fast: 0ms;
+    --bp-base: 0ms;
+    --bp-slow: 0ms;
+  }
+}

@@ -1,0 +1,1444 @@
+/* Primitives. Every value comes from tokens.css. */
+
+/* Button ------------------------------------------------------------------ */
+.bp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bp-space-2);
+  min-height: var(--bp-target);
+  padding: 0 var(--bp-space-3);
+  border: 0;
+  border-radius: var(--bp-radius-md);
+  font-size: var(--bp-text-sm);
+  font-weight: var(--bp-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color var(--bp-fast) var(--bp-ease), box-shadow var(--bp-fast) var(--bp-ease),
+    color var(--bp-fast) var(--bp-ease), transform var(--bp-fast) var(--bp-ease);
+}
+.bp-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.bp-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.bp-btn[data-size="sm"] {
+  min-height: 28px;
+  padding: 0 var(--bp-space-2);
+  font-size: var(--bp-text-xs);
+}
+.bp-btn[data-variant="primary"] {
+  background: var(--bp-action);
+  color: var(--bp-action-ink);
+}
+.bp-btn[data-variant="secondary"] {
+  background: var(--bp-surface);
+  color: var(--bp-ink);
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+}
+/* A white button on a grey ground: New email, and settings actions */
+.bp-btn[data-variant="quiet"] {
+  background: var(--bp-surface);
+  color: var(--bp-ink);
+  box-shadow: var(--bp-lift);
+}
+.bp-btn[data-variant="quiet"] svg {
+  color: var(--bp-muted);
+}
+.bp-btn[data-variant="ghost"] {
+  background: transparent;
+  color: var(--bp-ink-2);
+}
+.bp-btn[data-variant="danger"] {
+  background: var(--bp-surface);
+  color: var(--bp-danger);
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bp-btn[data-variant="primary"]:hover {
+    background: var(--bp-action-hover);
+  }
+  .bp-btn[data-variant="secondary"]:hover,
+  .bp-btn[data-variant="quiet"]:hover,
+  .bp-btn[data-variant="danger"]:hover {
+    background: var(--bp-hover);
+  }
+  .bp-btn[data-variant="ghost"]:hover {
+    background: var(--bp-wash);
+    color: var(--bp-ink);
+  }
+}
+.bp-btn:disabled,
+.bp-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bp-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--bp-target);
+  height: var(--bp-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--bp-radius-md);
+  background: transparent;
+  color: var(--bp-muted);
+  transition: background-color var(--bp-fast) var(--bp-ease), color var(--bp-fast) var(--bp-ease),
+    transform var(--bp-fast) var(--bp-ease);
+}
+.bp-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.bp-icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.bp-icon-btn[aria-pressed="true"] {
+  background: var(--bp-current);
+  color: var(--bp-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bp-icon-btn:hover {
+    background: var(--bp-wash);
+    color: var(--bp-ink);
+  }
+}
+
+/* Split send button */
+.bp-split {
+  display: inline-flex;
+}
+.bp-split > .bp-btn {
+  border-radius: var(--bp-radius-row);
+}
+.bp-split > .bp-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.bp-split > .bp-btn:last-child {
+  width: 30px;
+  padding: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.28);
+}
+
+.bp-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  white-space: nowrap;
+}
+.bp-kbd kbd {
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: var(--bp-radius-xs);
+  background: var(--bp-sunk);
+  font: inherit;
+  text-align: center;
+}
+
+/* Avatar ------------------------------------------------------------------ */
+/* People are circles, organisations rounded squares. A team member's avatar carries a ring in the
+   colour of the mailbox it speaks for; a photo, when there is one, fills the same shape. */
+.bp-avatar {
+  --bp-avatar-size: 32px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--bp-avatar-size);
+  height: var(--bp-avatar-size);
+  overflow: hidden;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-avatar-bg, var(--bp-tint-7));
+  color: var(--bp-avatar-ink, var(--bp-tint-7-ink));
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-strong);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  user-select: none;
+}
+.bp-avatar[data-shape="org"] {
+  border-radius: var(--bp-radius-md);
+}
+.bp-avatar[data-ring] {
+  box-shadow: inset 0 0 0 1.5px var(--bp-avatar-ring);
+}
+/* A photo with transparent edges sits on the page colour, not the initials' tint */
+.bp-avatar:has(img) {
+  background: var(--bp-surface);
+}
+.bp-avatar img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The ring sits above the photo */
+.bp-avatar[data-ring]:has(img)::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--bp-avatar-ring);
+}
+/* Initials never go under 13px (docs: type floor); tighter tracking keeps two letters inside 24px */
+.bp-avatar[data-size="24"] {
+  --bp-avatar-size: 24px;
+  letter-spacing: -0.04em;
+}
+.bp-avatar[data-size="24"][data-shape="org"] {
+  border-radius: var(--bp-radius-sm);
+}
+.bp-avatar[data-size="28"] {
+  --bp-avatar-size: 28px;
+  letter-spacing: -0.02em;
+}
+.bp-avatar[data-size="48"] {
+  --bp-avatar-size: 48px;
+  font-size: 17px;
+}
+.bp-avatar[data-size="48"][data-shape="org"] {
+  border-radius: var(--bp-radius-lg);
+}
+.bp-avatar[data-size="64"] {
+  --bp-avatar-size: 64px;
+  font-size: 22px;
+}
+.bp-avatar[data-size="64"][data-ring] {
+  box-shadow: inset 0 0 0 2px var(--bp-avatar-ring);
+}
+.bp-avatar[data-tint="1"] { --bp-avatar-bg: var(--bp-tint-1); --bp-avatar-ink: var(--bp-tint-1-ink); }
+.bp-avatar[data-tint="2"] { --bp-avatar-bg: var(--bp-tint-2); --bp-avatar-ink: var(--bp-tint-2-ink); }
+.bp-avatar[data-tint="3"] { --bp-avatar-bg: var(--bp-tint-3); --bp-avatar-ink: var(--bp-tint-3-ink); }
+.bp-avatar[data-tint="4"] { --bp-avatar-bg: var(--bp-tint-4); --bp-avatar-ink: var(--bp-tint-4-ink); }
+.bp-avatar[data-tint="5"] { --bp-avatar-bg: var(--bp-tint-5); --bp-avatar-ink: var(--bp-tint-5-ink); }
+.bp-avatar[data-tint="6"] { --bp-avatar-bg: var(--bp-tint-6); --bp-avatar-ink: var(--bp-tint-6-ink); }
+.bp-avatar[data-tint="7"] { --bp-avatar-bg: var(--bp-tint-7); --bp-avatar-ink: var(--bp-tint-7-ink); }
+.bp-avatar[data-tint="8"] { --bp-avatar-bg: var(--bp-tint-8); --bp-avatar-ink: var(--bp-tint-8-ink); }
+
+.bp-mb-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-mb-color, var(--bp-mb-other));
+}
+
+/* Brand: mark, lockup, mascots */
+.bp-brand-mark {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+}
+/*
+ * Lockup: wordmark, rule, "Mail". Numbers come from src/assets/brand.ts (measured in the source PNG):
+ *  - The lockup is one line of inline content. The wordmark image's bottom margin is pulled up to its
+ *    baseline row, and an inline image's baseline is its bottom margin edge, so "Mail" sits on the
+ *    wordmark's baseline whatever the font metrics.
+ *  - "Mail" is sized so Inter's x-height (0.5459 em) equals the wordmark's x-height; its cap height
+ *    (0.7275 em) then matches the wordmark's ascenders (b, l) within 0.1px.
+ *  - The rule is centred on the x-height band on whole pixels; the space from the "t" to the rule
+ *    equals the space from the rule to the M's left edge (Inter's M starts 0.0806 em in).
+ */
+.bp-lockup {
+  --lk-w: 109px; /* wordmark box */
+  --lk-h: 22px;
+  --lk-base: 17px; /* baseline row */
+  --lk-x: 10px; /* x-height: rows 7 to 17 */
+  --lk-rule-top: 5px; /* 14px rule, centred on row 12 */
+  --lk-rule-h: 14px;
+  --lk-gap: 9.22px; /* ink to rule and rule to ink */
+  --lk-gap-l: 9px; /* the box ends 0.22px after the "t" */
+  position: relative;
+  display: inline-block;
+  flex: none;
+  height: var(--lk-h);
+  color: var(--bp-ink);
+  line-height: 0;
+  white-space: nowrap;
+}
+.bp-lockup[data-tone="white"] {
+  --lk-w: 142px;
+  --lk-h: 29px;
+  --lk-base: 22px;
+  --lk-x: 13px; /* rows 9 to 22 */
+  --lk-rule-top: 7px; /* 17px rule, centred on row 15.5 */
+  --lk-rule-h: 17px;
+  --lk-gap: 11.68px;
+  --lk-gap-l: 11px; /* the box ends 0.68px after the "t" */
+  color: var(--bp-field-ink);
+}
+.bp-lockup-mark {
+  display: inline;
+  margin-bottom: calc(var(--lk-base) - var(--lk-h));
+  vertical-align: baseline;
+  user-select: none;
+}
+.bp-lockup-rule {
+  position: absolute;
+  top: var(--lk-rule-top);
+  left: calc(var(--lk-w) + var(--lk-gap-l));
+  width: 1px;
+  height: var(--lk-rule-h);
+  background: currentColor;
+  opacity: 0.32;
+}
+.bp-lockup[data-tone="white"] .bp-lockup-rule {
+  opacity: 0.6;
+}
+.bp-lockup-name {
+  --lk-size: calc(var(--lk-x) / 0.5459);
+  /* rule's right edge plus the gap, less the M's side bearing */
+  margin-left: calc(var(--lk-gap-l) + 1px + var(--lk-gap) - 0.0806 * var(--lk-size));
+  font-size: var(--lk-size);
+  font-weight: var(--bp-weight-medium);
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: baseline;
+}
+.bp-art {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Recipient chip */
+.bp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 0 4px 0 6px;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-sunk);
+  color: var(--bp-ink);
+  font-size: var(--bp-text-xs);
+}
+.bp-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px -2px -2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bp-radius-xs);
+  background: transparent;
+  color: var(--bp-muted);
+}
+.bp-chip button svg {
+  width: 12px;
+  height: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bp-chip button:hover {
+    background: var(--bp-line);
+    color: var(--bp-ink);
+  }
+}
+.bp-chip[data-tone="identity"] {
+  background: var(--bp-surface);
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+}
+
+.bp-mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--bp-mark);
+  color: inherit;
+}
+
+.bp-status-glyph {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.bp-status-glyph[data-status="needs_response"] {
+  color: var(--bp-needs);
+}
+.bp-status-glyph[data-status="waiting"] {
+  color: var(--bp-waiting);
+}
+.bp-status-glyph[data-status="resolved"] {
+  color: var(--bp-resolved);
+}
+.bp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 var(--bp-space-2);
+  border-radius: var(--bp-radius-sm);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+  white-space: nowrap;
+}
+.bp-status[data-status="needs_response"] {
+  background: var(--bp-needs-tint);
+  color: var(--bp-needs-ink);
+}
+.bp-status[data-status="waiting"] {
+  background: var(--bp-waiting-tint);
+  color: var(--bp-waiting-ink);
+}
+.bp-status[data-status="resolved"] {
+  background: var(--bp-resolved-tint);
+  color: var(--bp-resolved-ink);
+}
+.bp-status[data-plain] {
+  padding: 0;
+  background: transparent;
+}
+/* The status control in a thread header: a pill in the status's own tint */
+button.bp-status {
+  min-height: var(--bp-target);
+  padding: 0 10px 0 var(--bp-space-2);
+  border: 0;
+  border-radius: var(--bp-radius-full);
+  font-size: var(--bp-text-sm);
+  transition: background-color var(--bp-fast) var(--bp-ease), transform var(--bp-fast) var(--bp-ease);
+}
+button.bp-status .bp-status-glyph {
+  width: 16px;
+  height: 16px;
+}
+button.bp-status .bp-status-chevron {
+  width: 16px;
+  height: 16px;
+}
+button.bp-status:active:not(:disabled) {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.bp-status[data-status="needs_response"]:hover {
+    background: var(--bp-needs-tint-hover);
+  }
+  button.bp-status[data-status="waiting"]:hover {
+    background: var(--bp-current);
+  }
+  button.bp-status[data-status="resolved"]:hover {
+    box-shadow: inset 0 0 0 1px var(--bp-resolved-tint);
+  }
+}
+
+.bp-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+  white-space: nowrap;
+}
+.bp-conn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--bp-radius-full);
+  background: currentColor;
+}
+.bp-conn[data-state="active"] {
+  color: var(--bp-resolved-ink);
+}
+.bp-conn[data-state="not_connected"],
+.bp-conn[data-state="unavailable"] {
+  color: var(--bp-muted);
+}
+.bp-conn[data-state="reconnect_required"] {
+  color: var(--bp-danger);
+}
+
+/* Fields ------------------------------------------------------------------ */
+.bp-field {
+  display: grid;
+  gap: 6px;
+}
+.bp-field > label {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.bp-field > p {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-field > p[data-error] {
+  color: var(--bp-danger);
+}
+.bp-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 var(--bp-space-3);
+  border: 0;
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-surface);
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+  font-size: var(--bp-text-sm);
+  transition: box-shadow var(--bp-fast) var(--bp-ease);
+}
+.bp-input::placeholder {
+  color: var(--bp-placeholder);
+}
+.bp-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--bp-focus), 0 0 0 3px rgb(0 120 232 / 0.16);
+}
+.bp-input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--bp-danger);
+}
+.bp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.bp-search svg {
+  position: absolute;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--bp-muted);
+  pointer-events: none;
+}
+.bp-search .bp-input {
+  padding-left: 32px;
+  background: var(--bp-sunk);
+  box-shadow: none;
+}
+.bp-search .bp-input:focus-visible {
+  background: var(--bp-surface);
+  box-shadow: inset 0 0 0 1px var(--bp-focus), 0 0 0 3px rgb(0 120 232 / 0.16);
+}
+
+/* Filter tabs: ink label and a sliding 2px underline on the selected one, grey for the rest.
+   Each label reserves its semibold width so selecting a tab never moves its neighbours.
+   Spacing is tight on purpose: labels sit 6px apart and a count 4px from its label, so all five
+   list tabs fit the 416px list pane with "100+" on both counts. Narrower panes scroll. */
+.bp-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--bp-line);
+}
+.bp-tabs::-webkit-scrollbar {
+  display: none;
+}
+.bp-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--bp-space-1);
+  height: 40px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-sm);
+  font-weight: var(--bp-weight-regular);
+  white-space: nowrap;
+  transition: color var(--bp-fast) var(--bp-ease);
+}
+.bp-tab-label {
+  display: inline-grid;
+}
+.bp-tab-label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--bp-weight-strong);
+}
+.bp-tab[aria-selected="true"] {
+  color: var(--bp-ink);
+  font-weight: var(--bp-weight-strong);
+}
+/* Hover hint on the others: a faint underline where the indicator would land */
+.bp-tab::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  left: 3px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bp-line-strong);
+  opacity: 0;
+  transition: opacity var(--bp-fast) var(--bp-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bp-tab:not([aria-selected="true"]):hover {
+    color: var(--bp-ink);
+  }
+  .bp-tab:not([aria-selected="true"]):hover::before {
+    opacity: 1;
+  }
+}
+.bp-tab:focus-visible {
+  outline-offset: -2px;
+}
+.bp-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bp-ink);
+  pointer-events: none;
+  transition: transform var(--bp-base) var(--bp-ease), width var(--bp-base) var(--bp-ease);
+}
+.bp-tab-indicator[data-still] {
+  transition: none;
+}
+/* While there is more to scroll to, the edge fades */
+/* A mask reads only alpha, so any opaque token works as the solid stop */
+.bp-tabs[data-more-end] {
+  mask-image: linear-gradient(to right, var(--bp-ink) calc(100% - 32px), transparent);
+}
+.bp-tabs[data-more-start] {
+  mask-image: linear-gradient(to left, var(--bp-ink) calc(100% - 32px), transparent);
+}
+.bp-tabs[data-more-start][data-more-end] {
+  mask-image: linear-gradient(to right, transparent, var(--bp-ink) 32px, var(--bp-ink) calc(100% - 32px), transparent);
+}
+@media (pointer: coarse), (max-width: 759px) {
+  .bp-tab {
+    height: 44px;
+  }
+}
+.bp-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--bp-space-1);
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-sunk);
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.bp-badge[data-tone="needs"] {
+  background: var(--bp-needs-tint);
+  color: var(--bp-needs-ink);
+}
+
+/* Segmented control */
+.bp-segment {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-sunk);
+}
+.bp-segment button {
+  min-height: 26px;
+  padding: 0 var(--bp-space-2);
+  border: 0;
+  border-radius: var(--bp-radius-sm);
+  background: transparent;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.bp-segment button[aria-pressed="true"] {
+  background: var(--bp-surface);
+  color: var(--bp-ink);
+  box-shadow: var(--bp-ring);
+}
+
+/* Conversation row: two lines, the avatar on the left, an unread dot in the gutter before it.
+   Selected is a neutral wash, never a colour. */
+.bp-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--bp-space-3);
+  align-items: start;
+  width: 100%;
+  padding: var(--bp-space-3) var(--bp-space-3) var(--bp-space-3) var(--bp-row-gutter, 16px);
+  border: 0;
+  border-radius: var(--bp-radius-row);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color var(--bp-fast) var(--bp-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bp-row:not([aria-current="true"]):hover {
+    background: var(--bp-wash);
+  }
+}
+.bp-row[aria-current="true"] {
+  background: var(--bp-current);
+}
+/* Hover and selection arrive at once (sweeping the pointer or opening never lags); only leaving fades. */
+.bp-row:hover,
+.bp-row[aria-current="true"] {
+  transition-duration: 0s;
+}
+/* The lead box is exactly the avatar, so the dot centres on the avatar whatever the row's height.
+   The dot's centre sits halfway across the gutter before the avatar, at the same x on every row. */
+.bp-row-lead {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+}
+.bp-unread-dot,
+.bp-unread-fade {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--bp-row-gutter, 16px) / -2 - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-blue);
+  transform: translateY(-50%);
+}
+/* The dot of a conversation just opened: it fades out where it was, then is removed. */
+.bp-unread-fade {
+  opacity: 0;
+  animation: bp-fade-out var(--bp-base) var(--bp-ease);
+  pointer-events: none;
+}
+@keyframes bp-fade-out {
+  from {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-unread-fade {
+    display: none;
+  }
+}
+.bp-row-main {
+  display: grid;
+  gap: var(--bp-space-1);
+  min-width: 0;
+}
+.bp-row-line {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  height: 20px;
+  min-width: 0;
+}
+.bp-row-from {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bp-ink);
+  font-weight: var(--bp-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-row[data-unread="true"] .bp-row-from {
+  font-weight: var(--bp-weight-strong);
+}
+.bp-row-line time {
+  flex: none;
+  margin-left: auto;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bp-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-row-subject {
+  color: var(--bp-ink);
+}
+.bp-row[data-unread="true"] .bp-row-subject {
+  font-weight: var(--bp-weight-medium);
+}
+.bp-row-snippet {
+  color: var(--bp-muted);
+}
+.bp-row-line .bp-mb-dot {
+  width: 6px;
+  height: 6px;
+}
+.bp-row-line .bp-status-glyph {
+  width: 16px;
+  height: 16px;
+}
+.bp-flag {
+  display: inline-flex;
+  /* The label's baseline is the badge's baseline, so it sits on the subject's line; the icon is
+     sized to the text and centred on it, so the line keeps the row's height. */
+  align-items: baseline;
+  gap: 4px;
+  margin-right: 6px;
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+}
+.bp-flag svg {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+}
+
+.bp-section {
+  padding: var(--bp-space-4) var(--bp-space-4) var(--bp-space-1);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-regular);
+}
+
+/* An empty state gives the reason and a next step. */
+.bp-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--bp-space-2);
+  max-width: 34ch;
+  margin: var(--bp-space-10) auto;
+  padding: 0 var(--bp-space-4);
+  text-align: center;
+}
+.bp-empty h3 {
+  font-size: var(--bp-text-sm);
+}
+.bp-empty[data-art] {
+  gap: var(--bp-space-1);
+}
+.bp-empty[data-art] .bp-art {
+  margin-bottom: var(--bp-space-3);
+}
+.bp-empty[data-art] h3 {
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-strong);
+}
+.bp-empty .bp-btn {
+  margin-top: var(--bp-space-2);
+}
+.bp-empty p {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-sm);
+  text-wrap: balance;
+}
+.bp-empty[data-align="start"] {
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.bp-props {
+  display: grid;
+  margin: 0;
+}
+.bp-props > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--bp-space-3);
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 0;
+  border-top: 1px solid var(--bp-line);
+}
+.bp-props > div:first-child {
+  border-top: 0;
+}
+.bp-props dt {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-props dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Activity: who changed the status, and when */
+.bp-activity {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-activity li {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-height: 28px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-activity-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  min-width: 0;
+}
+.bp-activity-text .bp-avatar {
+  margin-right: 4px;
+}
+.bp-activity-text strong {
+  color: var(--bp-ink);
+  font-weight: var(--bp-weight-medium);
+}
+.bp-activity-text .bp-status {
+  min-height: 0;
+  color: var(--bp-ink-2);
+  font-size: inherit;
+}
+.bp-activity time {
+  margin-left: auto;
+}
+.bp-activity time,
+.bp-timeline time {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bp-timeline {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: var(--bp-space-3);
+  padding: 6px 0;
+}
+.bp-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 22px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--bp-line-strong);
+}
+.bp-timeline li:last-child::before {
+  display: none;
+}
+.bp-timeline-dot {
+  width: 9px;
+  height: 9px;
+  margin: 5px 0 0 2px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-ink-2);
+}
+.bp-timeline-dot[data-tone="pending"] {
+  background: var(--bp-surface);
+  box-shadow: inset 0 0 0 1.5px var(--bp-muted);
+}
+.bp-timeline-dot[data-tone="bad"] {
+  background: var(--bp-danger);
+}
+.bp-timeline-dot[data-tone="good"] {
+  background: var(--bp-resolved);
+}
+.bp-timeline-body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.bp-timeline-body span {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+
+.bp-event {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-event::before,
+.bp-event::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--bp-line);
+}
+.bp-event::before,
+.bp-event::after {
+  min-width: var(--bp-space-4);
+}
+.bp-event > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  max-width: 85%;
+  text-align: center;
+}
+.bp-event > span > * {
+  flex: none;
+}
+.bp-event strong {
+  color: var(--bp-ink-2);
+  font-weight: var(--bp-weight-medium);
+}
+
+/* Notice */
+.bp-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-2) var(--bp-space-3);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-sunk);
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+}
+.bp-notice svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.bp-notice[data-tone="danger"] {
+  background: var(--bp-danger-tint);
+  color: var(--bp-danger);
+}
+.bp-notice > :last-child:is(button) {
+  margin-left: auto;
+}
+
+.bp-card {
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.bp-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-4);
+  min-height: 56px;
+  padding: var(--bp-space-3) var(--bp-space-4);
+  border-top: 1px solid var(--bp-line);
+}
+.bp-card-row:first-child {
+  border-top: 0;
+}
+.bp-card-row > div {
+  display: grid;
+  /* minmax(0, 1fr): long text ends in an ellipsis at the row's edge, not past the buttons. */
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.bp-card-row > div > span {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+
+/* Menu (Radix dropdown) */
+.bp-menu {
+  z-index: 50;
+  min-width: 200px;
+  padding: var(--bp-space-1);
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-overlay);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: bp-pop var(--bp-fast) var(--bp-ease);
+}
+.bp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-height: 32px;
+  padding: 0 var(--bp-space-2);
+  border-radius: var(--bp-radius-sm);
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+  outline: none;
+  cursor: default;
+  user-select: none;
+}
+.bp-menu-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--bp-muted);
+}
+.bp-menu-item[data-highlighted] {
+  background: var(--bp-hover);
+}
+.bp-menu-item[data-disabled] {
+  color: var(--bp-placeholder);
+}
+.bp-menu-item .bp-menu-hint {
+  margin-left: auto;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-menu-label {
+  padding: 6px var(--bp-space-2) 4px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.bp-menu-sep {
+  height: 1px;
+  margin: var(--bp-space-1) 0;
+  background: var(--bp-line);
+}
+
+.bp-tooltip {
+  z-index: 60;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  padding: 5px 8px;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-ink);
+  color: var(--bp-surface);
+  font-size: var(--bp-text-xs);
+  animation: bp-pop var(--bp-fast) var(--bp-ease);
+}
+
+.bp-tooltip-key {
+  margin-left: var(--bp-space-2);
+  color: var(--bp-line-strong);
+}
+.bp-kbd-label {
+  margin-left: var(--bp-space-1);
+}
+
+.bp-menu[data-wide] {
+  min-width: 264px;
+}
+.bp-menu-item[data-radio] {
+  padding-left: var(--bp-space-1);
+}
+.bp-menu-check {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.bp-menu-check svg {
+  color: var(--bp-accent-ink);
+}
+.bp-menu-item .rail-count {
+  margin-left: auto;
+}
+.bp-menu-item .bp-conn {
+  margin-left: auto;
+}
+
+@keyframes bp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.bp-field-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: var(--bp-space-2);
+  align-items: start;
+  min-height: 40px;
+  padding: 4px 0;
+}
+.bp-field-row-label {
+  padding-top: 7px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-sm);
+}
+.bp-field-row:focus-within .bp-field-row-label {
+  color: var(--bp-ink-2);
+}
+.bp-field-row-body {
+  display: grid;
+  /* minmax(0, 1fr): a long recipient shortens (chips truncate) instead of widening the composer. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+.bp-field-row-trailing {
+  padding-top: 2px;
+}
+.bp-field-row-error {
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+}
+
+/* Chip row: recipients as chips, then a borderless input */
+.bp-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: text;
+}
+.bp-chip-row:focus-within {
+  box-shadow: 0 1px 0 var(--bp-focus);
+}
+.bp-chip-input {
+  flex: 1 1 140px;
+  min-width: 120px;
+  min-height: 28px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  font-size: var(--bp-text-sm);
+  outline: none;
+}
+.bp-chip-input::placeholder {
+  color: var(--bp-placeholder);
+}
+.bp-field-row[data-invalid] .bp-chip-input {
+  color: var(--bp-danger);
+}
+
+.bp-mailbox-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-surface);
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+  white-space: nowrap;
+}
+.bp-mailbox-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-mailbox-chip-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--bp-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.bp-mailbox-chip:hover {
+    background: var(--bp-hover);
+  }
+}
+
+/* Shared surface for Radix popovers and searchable pickers. */
+.bp-popover {
+  z-index: 70;
+  width: min(320px, calc(100vw - 24px));
+  padding: var(--bp-space-3);
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-overlay);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: bp-pop var(--bp-fast) var(--bp-ease);
+}
+.bp-popover.bp-picker {
+  display: grid;
+  gap: var(--bp-space-2);
+  width: min(340px, calc(100vw - 24px));
+  padding: var(--bp-space-2);
+}
+.bp-picker-note {
+  display: grid;
+  gap: 2px;
+  padding: var(--bp-space-2);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-sm);
+}
+.bp-picker-note strong {
+  color: var(--bp-ink);
+  font-weight: var(--bp-weight-medium);
+}
+.bp-options {
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.bp-options:empty {
+  display: none;
+}
+.bp-option {
+  display: grid;
+  gap: 1px;
+  padding: 6px var(--bp-space-2);
+  border-radius: var(--bp-radius-sm);
+  cursor: default;
+}
+.bp-option[aria-selected="true"] {
+  background: var(--bp-hover);
+}
+.bp-option-name {
+  color: var(--bp-ink);
+}
+.bp-option-detail {
+  overflow: hidden;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/*
+ * A row action (SearchablePicker `action`): a column of buttons beside the list, row for row
+ * (subgrid), scrolling with it. The highlighted row's button shows; on touch screens every one does.
+ */
+.bp-options-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.bp-options-scroll > .bp-options,
+.bp-option-actions {
+  display: grid;
+  grid-template-rows: subgrid;
+  max-height: none;
+  overflow: visible;
+}
+.bp-options-scroll > .bp-options {
+  grid-column: 1;
+}
+.bp-option-actions {
+  grid-column: 2;
+}
+.bp-options-scroll .bp-option[aria-selected="true"] {
+  border-radius: var(--bp-radius-sm) 0 0 var(--bp-radius-sm);
+}
+.bp-btn.bp-option-action {
+  align-self: stretch;
+  height: auto;
+  border-radius: 0 var(--bp-radius-sm) var(--bp-radius-sm) 0;
+  color: var(--bp-accent-ink);
+  opacity: 0;
+}
+.bp-option-action[data-active] {
+  background: var(--bp-hover);
+  opacity: 1;
+}
+.bp-option-action:focus-visible {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .bp-btn.bp-option-action {
+    opacity: 1;
+  }
+}
+
+/* The picker's in-place panel (SearchablePicker `panel`) stays in the picker's own box and scrolls inside it. */
+.bp-popover.bp-picker[data-panel] {
+  max-height: min(var(--radix-popover-content-available-height, 60dvh), 600px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+ * Confirm in place (InlineConfirm): inside the row it is about, across its full width, so nothing
+ * is dimmed or covered. It settles in briefly.
+ */
+.bp-confirm,
+.bp-card-row > .bp-confirm {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-3);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-wash);
+  animation: bp-panel-in var(--bp-fast) var(--bp-ease);
+}
+.bp-confirm-title {
+  font-weight: var(--bp-weight-strong);
+  text-wrap: balance;
+}
+.bp-confirm-text {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-sm);
+}
+.bp-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bp-space-2);
+}
+.bp-card-row:has(> .bp-confirm) {
+  flex-wrap: wrap;
+}
+
+@keyframes bp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Touch hit area. On a coarse pointer, small controls answer taps in at least 44 by 44 px
+ * (WCAG 2.5.5, Apple HIG) through an invisible ::after centred on them; nothing moves or changes
+ * colour. `.bp-touch` adds it to any other small control. :where() keeps the specificity at zero,
+ * so a control that is already positioned keeps its own position.
+ */
+@media (pointer: coarse) {
+  :where(.bp-touch, .bp-icon-btn, .bp-btn, .bp-tab, .bp-status, .bp-chip > button, .switcher-trigger, .cmp-retry, .mail-quote-toggle, .thread-activity-toggle) {
+    position: relative;
+  }
+  :where(.bp-touch, .bp-icon-btn, .bp-btn, .bp-tab, .bp-status, .bp-chip > button, .switcher-trigger, .cmp-retry, .mail-quote-toggle, .thread-activity-toggle)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Tabs sit in a sideways scroller: a taller hit area would make it scroll up and down too. */
+  :where(.bp-tab)::after {
+    height: 100%;
+  }
+}
+
+/* Phones and touch screens: inputs at 16px so iOS Safari does not zoom on focus */
+@media (max-width: 759px), (pointer: coarse) {
+  .bp-input,
+  .bp-chip-input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 759px) {
+  .bp-field-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+}

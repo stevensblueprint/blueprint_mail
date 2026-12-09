@@ -1,0 +1,56 @@
+/* DEV ONLY: layout for harness-compose.html. */
+.hx {
+  min-height: 100%;
+}
+.hx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bp-space-3);
+  padding: var(--bp-space-3) var(--bp-space-4);
+  border-bottom: 1px solid var(--bp-line);
+  background: var(--bp-surface);
+}
+.hx-bar .bp-btn {
+  margin-left: auto;
+}
+.hx-thread {
+  display: grid;
+  gap: var(--bp-space-4);
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--bp-space-6) var(--bp-space-4) var(--bp-space-10);
+}
+.hx-subject {
+  font-size: var(--bp-text-xl);
+}
+.hx-message {
+  display: grid;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-4);
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.hx-from {
+  font-weight: var(--bp-weight-medium);
+}
+.hx-text {
+  white-space: pre-wrap;
+  font-size: var(--bp-text-md);
+}
+.hx-muted {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.hx-error {
+  padding: var(--bp-space-6);
+  color: var(--bp-danger);
+}
+.hx-settings {
+  display: grid;
+  min-height: calc(100dvh - 58px);
+}
+.hx-last {
+  padding: var(--bp-space-2) var(--bp-space-4);
+}
