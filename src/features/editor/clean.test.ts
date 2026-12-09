@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { cleanHtml, isBlankHtml, safeHref } from "./clean";
+import { appendSignature, cleanHtml, isBlankHtml, safeHref } from "./clean";
+import { blueprintSignature } from "@/features/profile/signature";
 
 describe("cleanHtml", () => {
   it("keeps the formatting the mail API allows", () => {
@@ -86,5 +87,26 @@ describe("isBlankHtml", () => {
   it("treats text or an image as content", () => {
     expect(isBlankHtml("<p>Hi</p>")).toBe(false);
     expect(isBlankHtml('<p><img src="https://example.org/a.png"></p>')).toBe(false);
+  });
+});
+
+describe("appendSignature", () => {
+  const blueprint = blueprintSignature({ name: "Pat Lee", role: "Treasurer" }, "https://mail.example.org");
+
+  it("puts the Blueprint signature right under the body, on its own 16px margin, with no blank line", () => {
+    expect(appendSignature("<p>Thanks!</p>", blueprint)).toBe(`<p>Thanks!</p>${blueprint}`);
+  });
+
+  it("gives a signature without its own top margin one", () => {
+    expect(appendSignature("<p>Thanks!</p>", "<p>Pat</p>")).toBe('<p>Thanks!</p><div style="margin-top:16px"><p>Pat</p></div>');
+  });
+
+  it("drops empty lines left at the end of the body", () => {
+    expect(appendSignature("<p>Thanks!</p><p><br></p><p></p> ", blueprint)).toBe(`<p>Thanks!</p>${blueprint}`);
+    expect(appendSignature("<p>Thanks!</p><p><br></p><p>PS</p>", "<p>Pat</p>")).toContain("<p><br></p><p>PS</p>");
+  });
+
+  it("leaves a body without a signature as it is", () => {
+    expect(appendSignature("<p>Thanks!</p><p><br></p>", "")).toBe("<p>Thanks!</p><p><br></p>");
   });
 });

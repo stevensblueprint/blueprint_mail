@@ -270,6 +270,22 @@ export function previewSignatureHtml(html: string, linkClass: string): string {
   return doc.body.innerHTML;
 }
 
+/** Empty paragraphs at the end of a body: lines left by pressing Enter after the last one. */
+const TRAILING_EMPTY_PARAGRAPHS = /(?:\s*<p>\s*(?:<br\s*\/?>)?\s*<\/p>)+\s*$/i;
+
+/**
+ * A message body with its signature below it, one paragraph gap (16px) under the last line. A
+ * signature that sets its own top margin, as the Blueprint signature does, keeps that instead of
+ * getting a second one.
+ */
+export function appendSignature(body: string, signatureHtml: string): string {
+  if (!signatureHtml) return body;
+  const first = new DOMParser().parseFromString(signatureHtml, "text/html").body.firstElementChild as HTMLElement | null;
+  const ownMargin = Boolean(first?.style.marginTop);
+  const trimmed = body.replace(TRAILING_EMPTY_PARAGRAPHS, "");
+  return ownMargin ? `${trimmed}${signatureHtml}` : `${trimmed}<div style="margin-top:16px">${signatureHtml}</div>`;
+}
+
 /** True when the HTML shows no text and no image, i.e. sending it would be an empty message. */
 export function isBlankHtml(html: string): boolean {
   const doc = new DOMParser().parseFromString(html, "text/html");

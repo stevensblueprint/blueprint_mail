@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronDown, Inbox, LogOut, Mail, PanelLeftClose, PanelLeftOpen, Send, Settings, SquarePen } from "lucide-react";
+import { ChevronDown, Inbox, LogOut, Mail, PanelLeftClose, PanelLeftOpen, Send, Settings, SquarePen, Trash2 } from "lucide-react";
 import type { ConversationView, MailboxSummary } from "@/api/types";
 import {
   Avatar,
@@ -280,6 +280,7 @@ const VIEW_ICON: Record<ConversationView, ReactNode> = {
   needs_response: <StatusGlyph status="needs_response" />,
   sent: <Send aria-hidden="true" />,
   resolved: <StatusGlyph status="resolved" />,
+  trash: <Trash2 aria-hidden="true" />,
 };
 
 /** One row of the expanded rail. */
@@ -383,7 +384,7 @@ export function Sidebar(props: SidebarProps) {
                 <li key="all">
                   <IconButton
                     label={`All mailboxes${countLabel("all", counts)}`}
-                    aria-current={scope === "all" ? "page" : undefined}
+                    aria-current={scope === "all" && view !== "trash" ? "page" : undefined}
                     className="bp-icon-btn rail-icon"
                     tooltipSide="right"
                     onClick={() => onScope("all")}
@@ -396,7 +397,7 @@ export function Sidebar(props: SidebarProps) {
                   <li key={m.id}>
                     <IconButton
                       label={`${m.address}${m.status === "active" ? countLabel(m.id, counts) : `, ${m.statusDetail ?? "Not connected"}`}`}
-                      aria-current={scope === m.id ? "page" : undefined}
+                      aria-current={scope === m.id && view !== "trash" ? "page" : undefined}
                       className="bp-icon-btn rail-icon"
                       tooltipSide="right"
                       data-inactive={m.status !== "active" || undefined}
@@ -407,6 +408,17 @@ export function Sidebar(props: SidebarProps) {
                     </IconButton>
                   </li>
                 )),
+                <li key="trash">
+                  <IconButton
+                    label="Trash"
+                    aria-current={view === "trash" ? "page" : undefined}
+                    className="bp-icon-btn rail-icon"
+                    tooltipSide="right"
+                    onClick={() => onView("trash")}
+                  >
+                    <Trash2 />
+                  </IconButton>
+                </li>,
               ]}
         </ul>
         {switcher ? null : (
@@ -451,7 +463,7 @@ export function Sidebar(props: SidebarProps) {
         <>
           <ul className="rail-list">
             <RailItem
-              current={scope === "all"}
+              current={scope === "all" && view !== "trash"}
               onClick={() => onScope("all")}
               icon={<Inbox aria-hidden="true" />}
               end={<NeedsCount scope="all" counts={counts} />}
@@ -466,7 +478,7 @@ export function Sidebar(props: SidebarProps) {
                 {mailboxes.map((m) => (
                   <RailItem
                     key={m.id}
-                    current={scope === m.id}
+                    current={scope === m.id && view !== "trash"}
                     onClick={() => onScope(m.id)}
                     icon={<MailboxDot mailboxId={m.id} />}
                     end={m.status === "active" ? <NeedsCount scope={m.id} counts={counts} /> : null}
@@ -480,6 +492,11 @@ export function Sidebar(props: SidebarProps) {
               </ul>
             </section>
           ) : null}
+          <ul className="rail-list">
+            <RailItem current={view === "trash"} onClick={() => onView("trash")} icon={<Trash2 aria-hidden="true" />}>
+              Trash
+            </RailItem>
+          </ul>
         </>
       )}
       <div className="rail-foot">

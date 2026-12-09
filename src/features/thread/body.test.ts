@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { prepareHtml, prepareText } from "./body";
+import { frameDocument, prepareHtml, prepareText } from "./body";
 
 /** Text of a prepared fragment, one space between text nodes, whitespace collapsed. */
 function text(html: string | undefined): string {
@@ -120,6 +120,17 @@ describe("reply attributions in other languages", () => {
     for (const line of ["El equipo escribió:", "Lucía escribió:", "El presidente escribió la carta el 7 dic 2026:", "Le comité a écrit :", "Am Montag schrieb sie:"]) {
       expect(prepareText(`Perfecto.\n\n${line}\n> Hola Lucía:\n`)).toEqual({ main: `Perfecto.\n\n${line}`, quoted: "> Hola Lucía:\n" });
     }
+  });
+});
+
+const csp = (doc: string) => /content="([^"]*)"/.exec(doc.slice(doc.indexOf("Content-Security-Policy")))![1]!;
+
+describe("frameDocument", () => {
+
+  it("allows data: images only, or also the app's own /brand/ folder when given its origin", () => {
+    expect(csp(frameDocument("<p>Hi</p>"))).toContain("img-src data:;");
+    expect(csp(frameDocument("<p>Hi</p>", "https://mail.example.org"))).toContain("img-src data: https://mail.example.org/brand/;");
+    expect(csp(frameDocument("<p>Hi</p>", "https://mail.example.org"))).toContain("default-src 'none'");
   });
 });
 

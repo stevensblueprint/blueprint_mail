@@ -4,6 +4,7 @@ import { summary } from "@/test/fixtures";
 import { testClient } from "@/test/render";
 import { applySummary } from "./cache";
 import { keys } from "./queries";
+import { purgeDate } from "@/lib/format";
 import type { ListConversationsResponse } from "./types";
 
 type ListData = InfiniteData<ListConversationsResponse, string | undefined>;
@@ -36,6 +37,27 @@ describe("cache patches", () => {
     expect(state(qc, NEEDS).isInvalidated).toBe(true);
     expect(state(qc, NEEDS).dataUpdatedAt).toBe(1_000);
     expect(state(qc, RESOLVED).isInvalidated).toBe(true);
+  });
+
+  it("adds trashedAt when a conversation moves to Trash and takes it away on restore, in lists and the thread", () => {
+    const qc = seed();
+    qc.setQueryData(keys.detail("hello", "c1"), { ...summary(), messages: [], history: [] });
+    const trashedAt = "2026-12-09T23:00:00.000Z";
+    applySummary(qc, summary({ version: 4, trashedAt }));
+    expect(qc.getQueryData<ListData>(NEEDS)?.pages[0]?.conversations[0]?.trashedAt).toBe(trashedAt);
+    expect(qc.getQueryData<{ trashedAt?: string }>(keys.detail("hello", "c1"))?.trashedAt).toBe(trashedAt);
+    applySummary(qc, summary({ version: 5 }));
+    expect(qc.getQueryData<ListData>(NEEDS)?.pages[0]?.conversations[0]).not.toHaveProperty("trashedAt");
+    expect(qc.getQueryData(keys.detail("hello", "c1"))).not.toHaveProperty("trashedAt");
+  });
+
+  it("names the day the daily purge deletes a trashed conversation", () => {
+    const now = Date.parse("2026-12-09T12:00:00.000Z");
+    // Due 2027-01-08T07:00Z: that morning's 08:00 UTC run takes it.
+    expect(purgeDate("2026-12-09T07:00:00.000Z", now)).toBe("Jan 8, 2027");
+    // Due 2027-01-08T23:00Z: after that day's run, so the next one.
+    expect(purgeDate("2026-12-09T23:00:00.000Z", now)).toBe("Jan 9, 2027");
+    expect(purgeDate("2026-11-01T07:00:00.000Z", now)).toBe("Dec 1");
   });
 
   it("never lets an older version overwrite a newer one", () => {

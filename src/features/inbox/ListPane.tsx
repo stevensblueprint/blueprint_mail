@@ -16,7 +16,7 @@ import {
 import type { Tally } from "@/app/counts";
 import { clock, type Freshness, type ListState } from "./listState";
 import { ListMotion } from "./listMotion";
-import { VIEWS, viewCount } from "./views";
+import { INBOX_VIEWS, VIEWS, viewCount } from "./views";
 
 const LIST_ID = "conversation-list";
 
@@ -26,6 +26,7 @@ const EMPTY: Record<ConversationView, { title: string; body: string }> = {
   needs_response: { title: "All caught up", body: "Nothing needs a response right now." },
   sent: { title: "Nothing sent yet", body: "Replies and new emails sent from Blueprint Mail show up here." },
   resolved: { title: "Nothing resolved yet", body: "Set a conversation to Resolved when no one needs to act on it." },
+  trash: { title: "Trash is empty", body: "Conversations moved to Trash stay here for 30 days, then they’re deleted for good." },
 };
 
 export const rowKey = (c: Pick<ConversationSummary, "mailboxId" | "id">) => `${c.mailboxId}/${c.id}`;
@@ -69,6 +70,8 @@ export interface ListPaneProps {
   mixed?: boolean;
   /** The Open and Resolved grouping toggle in the header (off on a phone, where space is short). */
   groupToggle?: boolean;
+  /** Trash as the last tab (a phone, which has no sidebar). It shows anyway while Trash is open. */
+  trashTab?: boolean;
   /** Say here when the rows may be out of date. Off where the sidebar says it instead. */
   showFreshness?: boolean;
   /** Phone: something placed above the rows, such as the first sign-in card. */
@@ -194,9 +197,10 @@ export function ListPane(props: ListPaneProps) {
   const keys = useMemo(() => items?.map(rowKey) ?? [], [items]);
   const motionScope = `${title}|${view}|${q}|${grouped ? "grouped" : "days"}|${list.phase}`;
 
+  const withTrash = Boolean(props.trashTab) || view === "trash";
   const tabs = useMemo(
     () =>
-      VIEWS.map((v) => {
+      (withTrash ? VIEWS : INBOX_VIEWS).map((v) => {
         const count = viewCount(v.value, tally) ?? 0;
         const atLeast = tally?.truncated;
         const tone = v.value === "needs_response" ? ("needs" as const) : ("plain" as const);
@@ -206,7 +210,7 @@ export function ListPane(props: ListPaneProps) {
           badge: v.value === "unread" || v.value === "needs_response" ? { count, atLeast, tone } : undefined,
         };
       }),
-    [tally],
+    [tally, withTrash],
   );
   const closeSearch = () => {
     window.clearTimeout(typing.current);

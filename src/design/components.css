@@ -544,6 +544,10 @@ button.bp-status:active:not(:disabled) {
 .bp-tabs::-webkit-scrollbar {
   display: none;
 }
+/* With no counts showing there is room to spare, so labels sit 16px apart instead of 6px. */
+.bp-tabs:not(:has(.bp-badge)) {
+  column-gap: 10px;
+}
 .bp-tab {
   position: relative;
   display: inline-flex;

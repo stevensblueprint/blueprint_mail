@@ -21,7 +21,7 @@ import { displayName, messageTime, pluralForm, STATUS_LABEL } from "@/lib/format
 import { motionMs, play } from "@/lib/motion";
 import { ariaShortcut, shortcutKeys, type ShortcutKey } from "@/lib/platform";
 import { RichEditor, type RichEditorHandle } from "@/features/editor/RichEditor";
-import { cleanSignatureHtml, previewSignatureHtml } from "@/features/editor/clean";
+import { appendSignature, cleanSignatureHtml, previewSignatureHtml } from "@/features/editor/clean";
 import { senderLabel } from "@/features/profile/parts";
 import { afterClick, FILL_IN_SCOPE, FILL_IN_WINDOW, FillInChip, FillInHostContext, focusFirstFillIn, type FillInHost } from "@/features/editor/FillInChip";
 import { addFiles, formatSize, type PendingAttachment } from "./attachments";
@@ -604,7 +604,7 @@ export function Composer({
       return;
     }
     setBlocked(false);
-    const fullHtml = signatureHtml ? `${body}<p><br></p>${signatureHtml}` : body;
+    const fullHtml = appendSignature(body, signatureHtml);
     const files = attachments.map(({ filename, contentType, contentBase64 }) => ({ filename, contentType, contentBase64 }));
     const payload: Payload = {
       to: nextTo,

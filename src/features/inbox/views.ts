@@ -7,7 +7,14 @@ export const VIEWS: { value: ConversationView; label: string }[] = [
   { value: "needs_response", label: "Needs response" },
   { value: "sent", label: "Sent" },
   { value: "resolved", label: "Resolved" },
+  { value: "trash", label: "Trash" },
 ];
+
+/**
+ * The list's filter tabs: every view but Trash, which is a place of its own in the sidebar. All five
+ * fit the desktop list pane with "100+" counts (e2e/stress.spec.ts).
+ */
+export const INBOX_VIEWS = VIEWS.filter((v) => v.value !== "trash");
 
 export function parseView(value: string | null): ConversationView {
   return VIEWS.find((v) => v.value === value)?.value ?? "all";

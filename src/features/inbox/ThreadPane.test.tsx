@@ -70,6 +70,33 @@ async function choose(status: string) {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("trash", () => {
+  it("moves the conversation to Trash, says when it will be deleted, and restores it", async () => {
+    const trashedAt = "2026-12-08T15:00:00.000Z";
+    const trash = vi.spyOn(api, "trash").mockResolvedValue(summary({ version: 4, trashedAt }));
+    const restore = vi.spyOn(api, "restore").mockResolvedValue(summary({ version: 5 }));
+    const { client } = renderPane();
+
+    await userEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
+    expect(trash).toHaveBeenCalledWith("hello", "c1", { expectedVersion: 3 });
+    expect(await screen.findByText(/In Trash\. It’s deleted for good on Jan 8, 2027/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Move to Trash" })).toBeNull();
+    expect(rowStatus(client)?.trashedAt).toBe(trashedAt);
+
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+    expect(restore).toHaveBeenCalledWith("hello", "c1", { expectedVersion: 4 });
+    await waitFor(() => expect(screen.queryByText(/In Trash\./)).toBeNull());
+    expect(screen.getByRole("button", { name: "Move to Trash" })).toBeTruthy();
+  });
+
+  it("says so when someone changed the conversation first (409)", async () => {
+    vi.spyOn(api, "trash").mockRejectedValue(new ApiFailure(409, "conflict", "changed", summary({ version: 4, status: "resolved" })));
+    renderPane();
+    await userEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", expect.stringContaining("changed while you had it open"));
+  });
+});
+
 describe("status button", () => {
   it("shows the new status at once, in the thread and in the list, and keeps it when the API agrees", async () => {
     const answer = deferred<ConversationSummary>();

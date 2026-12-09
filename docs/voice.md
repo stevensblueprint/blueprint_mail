@@ -26,7 +26,7 @@ Before writing a promise, check the code path behind it.
 
 - "Your draft is still here" only where the composer keeps it: failed sends, offline sends and conflicts. Sending while offline fails at once and nothing is queued.
 - "Saved on this device" only for what is in `localStorage` (drafts, per signed-in person).
-- "You can’t undo this" on every delete; there is no undo anywhere.
+- "You can’t undo this" on every delete. Trash is the one way back: a conversation moved to Trash can be restored for 30 days, then it’s deleted for good, so say "deleted for good" with its date and never "deleted" alone for something still in Trash.
 - Search reads names, addresses, subjects and the latest message preview, not whole message bodies.
 
 ## Counts and lists
@@ -66,3 +66,4 @@ Before writing a promise, check the code path behind it.
 | Delete | Remove (for signatures and templates) |
 | Remove {file} | Delete (for an attachment not yet sent) |
 | Discard draft | Delete draft |
+| Move to Trash, Restore (conversations) | Delete, archive, recover |

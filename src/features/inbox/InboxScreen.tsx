@@ -265,7 +265,8 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
           mailboxes={railMailboxes}
           counts={counts}
           scope={scope}
-          onScope={(s) => go(s, view, "")}
+          // In the list-style sidebar Trash is a place of its own, so choosing a mailbox leaves it.
+          onScope={(s) => go(s, view === "trash" && !switcher ? "all" : view, "")}
           view={view}
           onView={(v) => go(scope, v, q)}
           account={account}
@@ -300,6 +301,7 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
           view={view}
           onView={(v) => go(scope, v, q)}
           showTabs={phone || !switcher}
+          trashTab={phone}
           mixed={scope === "all"}
           groupToggle={!phone}
           showFreshness={phone}

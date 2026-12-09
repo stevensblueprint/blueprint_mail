@@ -187,7 +187,7 @@ A confirmed send updates the shared query cache itself (conversation, list rows,
 
 ## Security
 
-- Incoming email HTML is sanitized by the mail service and rendered in a sandboxed iframe with no scripts, forms or remote loads.
+- Incoming email HTML is sanitized by the mail service and rendered in a sandboxed iframe with no scripts, forms or remote loads. The only exception is images from the app's own `/brand/` folder (the signature wordmark in mail the E-Board sent).
 - The API checks every request's Cognito token and requires the `eboard-mail` group. There are no per-mailbox permissions: every member of the group sees every shared mailbox.
 - The local dev sign-in is accepted only by the local API, and production builds ignore it.
 

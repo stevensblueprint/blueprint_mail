@@ -57,6 +57,20 @@ export function describe(entry: AuditEntry): ReactNode {
           <span>sent a message that wasn’t confirmed</span>
         </>
       );
+    case "trashed":
+      return (
+        <>
+          <strong>{entry.actor.name}</strong>
+          <span>moved this to Trash</span>
+        </>
+      );
+    case "restored":
+      return (
+        <>
+          <strong>{entry.actor.name}</strong>
+          <span>restored this from Trash</span>
+        </>
+      );
   }
 }
 

@@ -28,7 +28,7 @@ Run these before opening a pull request. The deploy workflow runs the same ones,
 
 ### Security and privacy
 
-- Email HTML renders only inside `MessageBody`'s iframe. Its `sandbox` attribute (`MessageBody.tsx`) and CSP (`frameDocument` in `body.ts`) keep scripts, forms and remote loads out. Preserve sandboxing and quoted-history behavior when changing message rendering.
+- Email HTML renders only inside `MessageBody`'s iframe. Its `sandbox` attribute (`MessageBody.tsx`) and CSP (`frameDocument` in `body.ts`) keep scripts, forms and remote loads out. The one remote load allowed is images from this app's own `/brand/` folder, so the signature wordmark in mail the E-Board sent shows as recipients see it; the mail service keeps only those and strips every other remote image. Preserve sandboxing and quoted-history behavior when changing message rendering.
 - The local dev sign-in works only on the development server: `readAuthConfig` takes `import.meta.env.DEV`, and a production build ignores `VITE_LOCAL_DEV_USER`. Keep that gate.
 - Dev-only code (`src/dev/`, `src/features/compose/harness/`, `harness-compose.html`) stays out of production builds. Load it behind `import.meta.env.DEV` or from a dev-only entry. `scripts/check-dist.mjs` fails the build if it leaks into `dist/`.
 - Fixtures, seeds and examples use fictional people and `example.org` or `example.com` addresses.
@@ -62,6 +62,8 @@ Run these before opening a pull request. The deploy workflow runs the same ones,
 - A message over 1 MB arrives `truncated`: its text shows with "This message is too long to show in full." and Download original, which asks for a new five-minute link on every click. The file downloads in the app's own tab (`downloadHere` in `src/lib/download.ts`): the link is signed with `Content-Disposition: attachment`, so following it saves the file and leaves the app as it was, no new tab opens (Safari blocks one opened after the link arrives), and the link is followed with `no-referrer`. `e2e/10-long.spec.ts` pins these, with seeds in `e2e/seeds.ts`.
 - Quoted history folds behind “Show quoted text”: the API marks it `data-quoted="true"` (a quote) or `"rest"` (Outlook’s From/Sent block, which starts history that runs to the end). A forwarded message shows in place, and a body never folds down to nothing (`body.ts`, `body.test.ts`). `e2e/13-inbound-shapes.spec.ts` pins how each shape of incoming mail reads, with shapes from the local API’s `/api/local-dev/inbound-shape`.
 - Keyboard shortcut labels come from `src/lib/platform.ts`: symbols on Apple devices, "Ctrl+Enter" elsewhere, and `aria-keyshortcuts` on the control.
+
+- Move to Trash takes a conversation out of every view except Trash; it stays open with a notice naming the day it's deleted for good, and Restore beside it. Both send `expectedVersion`; a 409 says the conversation changed. New inbound mail or a reply brings a trashed conversation back (the mail service does this).
 
 ### Known limitations
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Ellipsis } from "lucide-react";
 import type { MessageView } from "@/api/types";
 import { Highlight } from "@/design";
+import { brandOrigin } from "@/features/profile/signature";
 import { frameDocument, prepareHtml, prepareText } from "./body";
 
 /**
@@ -12,7 +13,7 @@ import { frameDocument, prepareHtml, prepareText } from "./body";
 function EmailFrame({ html, title }: { html: string; title: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(24);
-  const srcDoc = useMemo(() => frameDocument(html), [html]);
+  const srcDoc = useMemo(() => frameDocument(html, brandOrigin()), [html]);
 
   useEffect(() => {
     const frame = ref.current;
@@ -38,7 +39,7 @@ function EmailFrame({ html, title }: { html: string; title: string }) {
       raf = requestAnimationFrame(measure);
     });
     observer.observe(frame);
-    // "load" fires after each new srcDoc has loaded, images (data: URLs only) included.
+    // "load" fires after each new srcDoc has loaded, images (data: URLs and the team's wordmark) included.
     frame.addEventListener("load", measure);
     measure();
     return () => {

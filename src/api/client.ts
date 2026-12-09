@@ -22,6 +22,7 @@ import type {
   TeamMember,
   Template,
   TemplateInput,
+  TrashRequest,
 } from "./types";
 
 /** A non-2xx API response, with the server's code, message and (for conflicts) current state. */
@@ -162,6 +163,11 @@ export const api = {
     request<AttachmentLinkResponse>("GET", `/mailboxes/${seg(mailboxId)}/conversations/${seg(id)}/messages/${seg(messageId)}/original`),
   setStatus: (mailboxId: string, id: string, body: StatusRequest) =>
     request<ConversationSummary>("POST", `/mailboxes/${seg(mailboxId)}/conversations/${seg(id)}/status`, body),
+  /** Moves the conversation to Trash; it is deleted for good 30 days later unless restored. */
+  trash: (mailboxId: string, id: string, body: TrashRequest) =>
+    request<ConversationSummary>("POST", `/mailboxes/${seg(mailboxId)}/conversations/${seg(id)}/trash`, body),
+  restore: (mailboxId: string, id: string, body: TrashRequest) =>
+    request<ConversationSummary>("POST", `/mailboxes/${seg(mailboxId)}/conversations/${seg(id)}/restore`, body),
   sesLocation: (mailboxId: string, sesMessageId: string, signal?: AbortSignal) =>
     request<SesMessageLocation>("GET", `/mailboxes/${seg(mailboxId)}/ses/${seg(sesMessageId)}`, undefined, signal),
 

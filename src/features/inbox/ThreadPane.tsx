@@ -82,6 +82,39 @@ export function useStatusChange(mailboxId: string, conversationId: string) {
   return { change, busy: mutation.isPending, notice, announce };
 }
 
+/**
+ * Moving a conversation to Trash and back. The API's answer updates every cached copy; the lists
+ * then refetch, so the row leaves (or rejoins) its views. The thread stays open, with a way back.
+ */
+export function useTrash(mailboxId: string, conversationId: string) {
+  const qc = useQueryClient();
+  const [notice, setNotice] = useState<string>();
+  const [announce, setAnnounce] = useState("");
+  const mutation = useMutation({
+    mutationFn: (v: { restore: boolean; expectedVersion: number }) =>
+      (v.restore ? api.restore : api.trash)(mailboxId, conversationId, { expectedVersion: v.expectedVersion }),
+    onMutate: () => setNotice(undefined),
+    onSuccess: (summary) => {
+      applySummary(qc, summary);
+      setAnnounce(summary.trashedAt ? "Moved to Trash." : "Restored from Trash.");
+    },
+    onError: (err, v) => {
+      if (err instanceof ApiFailure && err.code === "conflict") {
+        if (isConversationSummary(err.current)) applySummary(qc, err.current);
+        setNotice("This conversation changed while you had it open. Check the latest messages, then try again.");
+      } else {
+        setNotice(`Couldn’t ${v.restore ? "restore this conversation" : "move this to Trash"}. ${errorMessage(err)}`);
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.conversations }),
+  });
+  const run = (c: ConversationDetail, restore: boolean) => {
+    if (mutation.isPending || Boolean(c.trashedAt) !== restore) return;
+    mutation.mutate({ restore, expectedVersion: c.version });
+  };
+  return { trash: (c: ConversationDetail) => run(c, false), restore: (c: ConversationDetail) => run(c, true), busy: mutation.isPending, notice, announce };
+}
+
 export function ThreadPane({
   mailboxId,
   conversationId,
@@ -110,6 +143,7 @@ export function ThreadPane({
   const q = useQuery(conversationQuery(mailboxId, conversationId));
   const online = useOnline();
   const status = useStatusChange(mailboxId, conversationId);
+  const trash = useTrash(mailboxId, conversationId);
   /** Phone only: Details replaces the conversation on screen until Back. */
   const [detailsPage, setDetailsPage] = useState(false);
   const host = useRef<HTMLDivElement>(null);
@@ -179,7 +213,10 @@ export function ThreadPane({
           mailbox={mailbox}
           query={query}
           statusBusy={status.busy}
-          statusError={status.notice}
+          statusError={status.notice ?? trash.notice}
+          trashBusy={trash.busy}
+          onTrash={() => trash.trash(c)}
+          onRestore={() => trash.restore(c)}
           stale={stale}
           onStatus={(s) => status.change(c, s)}
           onBack={onBack}
@@ -191,7 +228,7 @@ export function ThreadPane({
         />
       </div>
       <p className="bp-visually-hidden" role="status">
-        {status.announce}
+        {status.announce || trash.announce}
       </p>
       {showPage ? (
         <DetailsPage onBack={closeDetails}>

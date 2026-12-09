@@ -141,13 +141,15 @@ function markText(root: Element, query: string): void {
 }
 
 /**
- * The iframe document. The CSP allows inline mail styling and data: images only, so the message
- * can't load remote resources, run scripts or submit forms. The mail service has already sanitized
- * the HTML and removed remote resources before it gets here.
+ * The iframe document. The CSP allows inline mail styling, data: images and, given `brandOrigin`,
+ * images from this app's own /brand/ folder (the signature wordmark in mail the team sent), so the
+ * message can't load anything from elsewhere, run scripts or submit forms. The mail service has
+ * already sanitized the HTML and removed every other remote resource before it gets here.
  */
-export function frameDocument(bodyHtml: string): string {
+export function frameDocument(bodyHtml: string, brandOrigin?: string): string {
+  const images = brandOrigin ? `data: ${brandOrigin}/brand/` : "data:";
   return `<!doctype html><html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${images}; style-src 'unsafe-inline'; form-action 'none'">
 <base target="_blank">
 <style>
   html,body{margin:0;padding:0;background:transparent}

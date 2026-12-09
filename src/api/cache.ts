@@ -27,7 +27,14 @@ export function summaryOf(c: ConversationSummary): ConversationSummary {
     unread: c.unread,
     version: c.version,
     flags: c.flags,
+    ...(c.trashedAt ? { trashedAt: c.trashedAt } : {}),
   };
+}
+
+/** `fresh` over `c`, where a field `fresh` leaves out (`trashedAt` after a restore) is gone. */
+function withSummary<T extends ConversationSummary>(c: T, fresh: ConversationSummary): T {
+  const { trashedAt: _replaced, ...rest } = c;
+  return { ...rest, ...fresh } as T;
 }
 
 function mapRows(
@@ -81,7 +88,11 @@ export function updateConversation(
   patch<ListConversationsResponse>(qc, keys.counts, (data) => mapRows(data, target, update) ?? data);
   patch<ConversationDetail>(qc, keys.detail(target.mailboxId, target.id), (d) => {
     const next = update(d);
-    return next === d ? d : { ...d, ...next };
+    if (next === d) return d;
+    const merged = { ...d, ...next };
+    // An update that took trashedAt away (a restore) takes it away from the thread too.
+    if (!("trashedAt" in next)) delete merged.trashedAt;
+    return merged;
   });
 }
 
@@ -90,7 +101,7 @@ export function applySummary(qc: QueryClient, summary: ConversationSummary): voi
   const fresh = summaryOf(summary);
   const text = JSON.stringify(fresh);
   // Same fields in the same order (both from summaryOf), so equal text means nothing changed.
-  updateConversation(qc, fresh, (c) => (c.version > fresh.version || JSON.stringify(summaryOf(c)) === text ? c : { ...c, ...fresh }));
+  updateConversation(qc, fresh, (c) => (c.version > fresh.version || JSON.stringify(summaryOf(c)) === text ? c : withSummary(c, fresh)));
 }
 
 /** After a reply or new email: the row moves at once, then every conversation read refetches. */

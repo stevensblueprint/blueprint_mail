@@ -31,3 +31,36 @@ test("a status change moves the conversation between views", async ({ page }) =>
   await page.getByRole("tab", { name: /Needs response/ }).click();
   await expect(list.getByRole("button", { name: new RegExp(subject) })).toBeVisible();
 });
+
+test("Move to Trash takes a conversation out of the inbox until someone restores it", async ({ page }) => {
+  const t = tag();
+  const subject = `Bake sale flyer ${t}`;
+  await inbound({ from: "Morgan Example <morgan@example.com>", subject, text: "Can you share the flyer?" });
+
+  await page.goto("/");
+  await openConversation(page, subject);
+  const list = page.getByRole("region", { name: "All mailboxes" });
+  const row = list.getByRole("button", { name: new RegExp(subject) });
+  await expect(row).toBeVisible();
+
+  await thread(page).getByRole("button", { name: "Move to Trash" }).click();
+  await expect(thread(page).getByText(/In Trash\. It’s deleted for good on /)).toBeVisible();
+  await expect(row).toHaveCount(0);
+  for (const view of ["Needs response", "Unread"]) {
+    await page.getByRole("tab", { name: new RegExp(`^${view}`) }).click();
+    await expect(row).toHaveCount(0);
+  }
+  // On a desktop Trash is in the sidebar; while it's open, its tab shows too.
+  await page.getByRole("navigation").getByRole("button", { name: "Trash" }).click();
+  await expect(page.getByRole("tab", { name: /^Trash/ })).toHaveAttribute("aria-selected", "true");
+  await expect(row).toBeVisible();
+
+  const trash = await callApi<{ conversations: { subject: string; trashedAt?: string }[] }>("alice", "GET", "/conversations?view=trash");
+  expect(trash.body.conversations.find((c) => c.subject === subject)?.trashedAt).toBeTruthy();
+
+  await thread(page).getByRole("button", { name: "Restore" }).click();
+  await expect(thread(page).getByText(/In Trash\./)).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+  await page.getByRole("tab", { name: /^All/ }).click();
+  await expect(row).toBeVisible();
+});

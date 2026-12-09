@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useMutationState } from "@tanstack/react-query";
-import { ChevronDown, ChevronLeft, ChevronUp, Download, FileText, ImageOff, Paperclip, PanelRight, ShieldAlert } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, Download, FileText, ImageOff, Paperclip, PanelRight, ShieldAlert, Trash2 } from "lucide-react";
 import { ApiFailure, api } from "@/api/client";
 import type { AttachmentMeta, AuditEntry, ConversationDetail, ConversationStatus, MailboxSummary, MessageView } from "@/api/types";
 import {
@@ -19,7 +19,7 @@ import {
 import { errorMessage } from "@/app/hooks";
 import { memberPerson, useTeam } from "@/app/team";
 import { downloadHere } from "@/lib/download";
-import { age, displayName, messageTime, shortTime, STATUS_LABEL } from "@/lib/format";
+import { age, displayName, messageTime, purgeDate, shortTime, STATUS_LABEL } from "@/lib/format";
 import { MessageBody } from "./MessageBody";
 import { DetailsPanel } from "./DetailsPanel";
 import { ScrollAnchor, useOlderMessages, type OlderState } from "./older";
@@ -48,6 +48,9 @@ export function ThreadView({
   query,
   statusBusy,
   statusError,
+  trashBusy = false,
+  onTrash,
+  onRestore,
   stale,
   onStatus,
   onBack,
@@ -62,6 +65,11 @@ export function ThreadView({
   query?: string;
   statusBusy: boolean;
   statusError?: string;
+  trashBusy?: boolean;
+  /** Moves the conversation to Trash. No Trash button when absent. */
+  onTrash?: () => void;
+  /** Brings a trashed conversation back to the inbox. */
+  onRestore?: () => void;
   /** The thread could not be refreshed (or the browser is offline): says how old it is. */
   stale?: string;
   onStatus: (status: ConversationStatus) => void;
@@ -115,7 +123,7 @@ export function ThreadView({
           <span className="thread-actions">
             <MenuRoot>
               <MenuTrigger asChild>
-                <StatusButton status={c.status} disabled={statusBusy}>
+                <StatusButton status={c.status} disabled={statusBusy || Boolean(c.trashedAt)}>
                   <ChevronDown aria-hidden="true" className="bp-status-chevron" />
                 </StatusButton>
               </MenuTrigger>
@@ -127,6 +135,11 @@ export function ThreadView({
                 ))}
               </MenuContent>
             </MenuRoot>
+            {onTrash && !c.trashedAt ? (
+              <IconButton label="Move to Trash" onClick={onTrash} disabled={trashBusy}>
+                <Trash2 />
+              </IconButton>
+            ) : null}
             {detailsAsSheet ? (
               <IconButton label="Show details" onClick={onToggleDetails}>
                 <PanelRight />
@@ -141,6 +154,17 @@ export function ThreadView({
 
         <div className="thread-scroll" ref={scroller}>
           <div className="thread-inner">
+            {c.trashedAt ? (
+              <p className="bp-notice thread-trashed">
+                <Trash2 aria-hidden="true" />
+                In Trash. It’s deleted for good on {purgeDate(c.trashedAt, now)} unless someone restores it.
+                {onRestore ? (
+                  <Button size="sm" onClick={onRestore} disabled={trashBusy}>
+                    Restore
+                  </Button>
+                ) : null}
+              </p>
+            ) : null}
             {statusError ? (
               <p className="bp-notice" role="alert">
                 {statusError}

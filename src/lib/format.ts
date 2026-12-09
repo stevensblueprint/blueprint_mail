@@ -16,6 +16,22 @@ export function age(iso: string, now: number = Date.now()): string {
   return d.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
 }
 
+/** Days a conversation stays in Trash before it is deleted for good (the API's rule). */
+export const TRASH_DAYS = 30;
+
+/**
+ * The day a conversation moved to Trash at `trashedAt` is deleted for good: "Jan 8". The API purges
+ * once a day at 08:00 UTC, so it goes in the first run after TRASH_DAYS have passed.
+ */
+export function purgeDate(trashedAt: string, now: number = Date.now()): string {
+  const due = Date.parse(trashedAt) + TRASH_DAYS * DAY;
+  const run = new Date(due);
+  run.setUTCHours(8, 0, 0, 0);
+  if (run.getTime() < due) run.setUTCDate(run.getUTCDate() + 1);
+  const sameYear = run.getFullYear() === new Date(now).getFullYear();
+  return run.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+}
+
 /** Message header time: "Dec 8, 2:14 PM". */
 export function messageTime(iso: string): string {
   return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
