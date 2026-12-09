@@ -82,18 +82,38 @@ describe("trash", () => {
     expect(await screen.findByText(/In Trash\. It’s deleted for good on Jan 8, 2027/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Move to Trash" })).toBeNull();
     expect(rowStatus(client)?.trashedAt).toBe(trashedAt);
+    // The pressed button is gone: focus moves to the one that undoes it.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Restore" })).toHaveFocus());
 
     await userEvent.click(screen.getByRole("button", { name: "Restore" }));
     expect(restore).toHaveBeenCalledWith("hello", "c1", { expectedVersion: 4 });
     await waitFor(() => expect(screen.queryByText(/In Trash\./)).toBeNull());
-    expect(screen.getByRole("button", { name: "Move to Trash" })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Move to Trash" })).toHaveFocus());
+  });
+
+  it("announces Trash and Restore even after a status change was announced", async () => {
+    vi.spyOn(api, "setStatus").mockResolvedValue(summary({ status: "waiting", version: 4 }));
+    vi.spyOn(api, "trash").mockResolvedValue(summary({ status: "waiting", version: 5, trashedAt: "2026-12-08T15:00:00.000Z" }));
+    renderPane();
+    await choose("Waiting");
+    expect(await screen.findByText("Status changed to Waiting.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Move to Trash" })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
+    expect(await screen.findByText("Moved to Trash.")).toBeInTheDocument();
+  });
+
+  it("says when someone else already moved it to Trash (409)", async () => {
+    vi.spyOn(api, "trash").mockRejectedValue(new ApiFailure(409, "conflict", "changed", summary({ version: 4, trashedAt: "2026-12-08T15:00:00.000Z" })));
+    renderPane();
+    await userEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Someone else already moved this conversation to Trash.");
   });
 
   it("says so when someone changed the conversation first (409)", async () => {
     vi.spyOn(api, "trash").mockRejectedValue(new ApiFailure(409, "conflict", "changed", summary({ version: 4, status: "resolved" })));
     renderPane();
     await userEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
-    expect(await screen.findByRole("alert")).toHaveProperty("textContent", expect.stringContaining("changed while you had it open"));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", expect.stringContaining("changed while you had it open, so it wasn’t moved to Trash"));
   });
 });
 

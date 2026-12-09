@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useMutationState } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronUp, Download, FileText, ImageOff, Paperclip, PanelRight, ShieldAlert, Trash2 } from "lucide-react";
 import { ApiFailure, api } from "@/api/client";
@@ -100,6 +100,17 @@ export function ThreadView({
   const timelineKeys = useMemo(() => timeline.map(itemKey), [timeline]);
   const changes = useMemo(() => c.history.filter((h) => h.action === "status_changed").slice(-3), [c.history]);
   const showDetails = detailsOpen && !detailsAsSheet;
+  // Trash and Restore each remove the button that was pressed: focus goes to the one that undoes it.
+  const trashButton = useRef<HTMLButtonElement>(null);
+  const restoreButton = useRef<HTMLButtonElement>(null);
+  const focusAfter = useRef<"trash" | "restore">(undefined);
+  useEffect(() => {
+    const to = focusAfter.current;
+    if (trashBusy || !to) return;
+    focusAfter.current = undefined;
+    if (to === "restore" && c.trashedAt) restoreButton.current?.focus();
+    if (to === "trash" && !c.trashedAt) trashButton.current?.focus();
+  }, [trashBusy, c.trashedAt]);
 
   return (
     <div className="thread" data-details={showDetails || undefined}>
@@ -136,7 +147,15 @@ export function ThreadView({
               </MenuContent>
             </MenuRoot>
             {onTrash && !c.trashedAt ? (
-              <IconButton label="Move to Trash" onClick={onTrash} disabled={trashBusy}>
+              <IconButton
+                ref={trashButton}
+                label="Move to Trash"
+                onClick={() => {
+                  focusAfter.current = "restore";
+                  onTrash();
+                }}
+                disabled={trashBusy}
+              >
                 <Trash2 />
               </IconButton>
             ) : null}
@@ -159,7 +178,15 @@ export function ThreadView({
                 <Trash2 aria-hidden="true" />
                 In Trash. It’s deleted for good on {purgeDate(c.trashedAt, now)} unless someone restores it.
                 {onRestore ? (
-                  <Button size="sm" onClick={onRestore} disabled={trashBusy}>
+                  <Button
+                    ref={restoreButton}
+                    size="sm"
+                    onClick={() => {
+                      focusAfter.current = "trash";
+                      onRestore();
+                    }}
+                    disabled={trashBusy}
+                  >
                     Restore
                   </Button>
                 ) : null}

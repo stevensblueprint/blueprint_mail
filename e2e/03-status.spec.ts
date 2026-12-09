@@ -50,9 +50,11 @@ test("Move to Trash takes a conversation out of the inbox until someone restores
     await page.getByRole("tab", { name: new RegExp(`^${view}`) }).click();
     await expect(row).toHaveCount(0);
   }
-  // On a desktop Trash is in the sidebar; while it's open, its tab shows too.
-  await page.getByRole("navigation").getByRole("button", { name: "Trash" }).click();
-  await expect(page.getByRole("tab", { name: /^Trash/ })).toHaveAttribute("aria-selected", "true");
+  // On a desktop Trash is a sidebar place for every mailbox, without the inbox tabs.
+  const nav = page.getByRole("navigation");
+  await nav.getByRole("button", { name: "Trash" }).click();
+  await expect(nav.getByRole("button", { name: "Trash" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(row).toBeVisible();
 
   const trash = await callApi<{ conversations: { subject: string; trashedAt?: string }[] }>("alice", "GET", "/conversations?view=trash");
@@ -61,6 +63,6 @@ test("Move to Trash takes a conversation out of the inbox until someone restores
   await thread(page).getByRole("button", { name: "Restore" }).click();
   await expect(thread(page).getByText(/In Trash\./)).toHaveCount(0);
   await expect(row).toHaveCount(0);
-  await page.getByRole("tab", { name: /^All/ }).click();
+  await nav.getByRole("button", { name: /^All mailboxes/ }).click();
   await expect(row).toBeVisible();
 });

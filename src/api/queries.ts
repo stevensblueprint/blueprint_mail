@@ -82,20 +82,26 @@ export interface ListPageData {
   items: ConversationSummary[];
 }
 
-/** Pages flattened in order; a row that moved between pages while paging shows once (first place wins). */
-export function flattenPages(data: InfiniteData<ListConversationsResponse, string | undefined>): ListPageData {
+/**
+ * Pages flattened in order; a row that moved between pages while paging shows once (first place wins).
+ * A row moved to Trash, or restored from it, since the page loaded shows only where it now belongs
+ * (`trash`: the Trash view), so it leaves at once instead of after the refetch.
+ */
+export function flattenPages(data: InfiniteData<ListConversationsResponse, string | undefined>, trash = false): ListPageData {
   const seen = new Set<string>();
   const items: ConversationSummary[] = [];
   for (const page of data.pages) {
     for (const c of page.conversations) {
       const k = rowKey(c);
-      if (seen.has(k)) continue;
+      if (seen.has(k) || Boolean(c.trashedAt) !== trash) continue;
       seen.add(k);
       items.push(c);
     }
   }
   return { items };
 }
+
+const flattenTrash = (data: InfiniteData<ListConversationsResponse, string | undefined>) => flattenPages(data, true);
 
 export const conversationListQuery = (f: ListFilter) =>
   infiniteQueryOptions({
@@ -104,7 +110,7 @@ export const conversationListQuery = (f: ListFilter) =>
       api.conversations({ mailboxId: f.mailboxId, view: f.view, q: f.q || undefined, limit: PAGE_SIZE, cursor: pageParam }, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor,
-    select: flattenPages,
+    select: f.view === "trash" ? flattenTrash : flattenPages,
     staleTime: 15_000,
     refetchInterval: POLL_MS,
   });
@@ -150,7 +156,7 @@ export const contactHistoryQuery = (address: string, exceptId: string) =>
     select: (res: ListConversationsResponse): ConversationSummary[] => {
       const who = address.trim().toLowerCase();
       return res.conversations
-        .filter((c) => c.id !== exceptId && c.participants.some((p) => p.address.trim().toLowerCase() === who))
+        .filter((c) => c.id !== exceptId && !c.trashedAt && c.participants.some((p) => p.address.trim().toLowerCase() === who))
         .toSorted((a, b) => Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt));
     },
   });

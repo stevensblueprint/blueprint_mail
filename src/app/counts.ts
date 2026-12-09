@@ -23,6 +23,8 @@ export function tally(conversations: ConversationSummary[], truncated = false): 
   const all = empty();
   const byMailbox: Record<string, Tally> = {};
   for (const c of conversations) {
+    // A row moved to Trash stays in a cached sample until it refetches; it counts nowhere.
+    if (c.trashedAt) continue;
     const box = (byMailbox[c.mailboxId] ??= empty());
     for (const t of [all, box]) {
       t.total += 1;

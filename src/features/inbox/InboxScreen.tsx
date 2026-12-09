@@ -268,7 +268,8 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
           // In the list-style sidebar Trash is a place of its own, so choosing a mailbox leaves it.
           onScope={(s) => go(s, view === "trash" && !switcher ? "all" : view, "")}
           view={view}
-          onView={(v) => go(scope, v, q)}
+          // In the list-style sidebar Trash sits apart from the mailboxes and covers them all.
+          onView={(v) => (v === "trash" && !switcher ? go("all", "trash", "") : go(scope, v, q))}
           account={account}
           sidebarStyle={prefs.sidebar}
           onSidebarStyle={(sidebar) => setPrefs({ sidebar })}
@@ -300,7 +301,8 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
           mailboxes={me.mailboxes}
           view={view}
           onView={(v) => go(scope, v, q)}
-          showTabs={phone || !switcher}
+          // On a desktop, Trash is a sidebar place: the inbox tabs don't apply there.
+          showTabs={phone || (!switcher && view !== "trash")}
           trashTab={phone}
           mixed={scope === "all"}
           groupToggle={!phone}

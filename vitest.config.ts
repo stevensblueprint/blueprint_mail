@@ -8,6 +8,8 @@ export default mergeConfig(
     test: {
       exclude: [...configDefaults.exclude, "e2e/**"],
       setupFiles: ["./src/test/setup.ts"],
+      // Dates are shown in the viewer's time zone; tests pin the club's, so they pass on any machine.
+      env: { TZ: "America/New_York" },
     },
   }),
 );

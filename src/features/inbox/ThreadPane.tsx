@@ -79,7 +79,7 @@ export function useStatusChange(mailboxId: string, conversationId: string) {
     if (mutation.isPending || c.status === status) return;
     mutation.mutate({ status, expectedVersion: c.version, before: c.status });
   };
-  return { change, busy: mutation.isPending, notice, announce };
+  return { change, busy: mutation.isPending, notice, announce, clearNotice: () => setNotice(undefined) };
 }
 
 /**
@@ -93,15 +93,20 @@ export function useTrash(mailboxId: string, conversationId: string) {
   const mutation = useMutation({
     mutationFn: (v: { restore: boolean; expectedVersion: number }) =>
       (v.restore ? api.restore : api.trash)(mailboxId, conversationId, { expectedVersion: v.expectedVersion }),
-    onMutate: () => setNotice(undefined),
+    onMutate: async () => {
+      setNotice(undefined);
+      // A poll that lands while this runs would show the old state over the new one.
+      await qc.cancelQueries({ queryKey: keys.conversations });
+    },
     onSuccess: (summary) => {
       applySummary(qc, summary);
       setAnnounce(summary.trashedAt ? "Moved to Trash." : "Restored from Trash.");
     },
     onError: (err, v) => {
       if (err instanceof ApiFailure && err.code === "conflict") {
-        if (isConversationSummary(err.current)) applySummary(qc, err.current);
-        setNotice("This conversation changed while you had it open. Check the latest messages, then try again.");
+        const latest = isConversationSummary(err.current) ? err.current : undefined;
+        if (latest) applySummary(qc, latest);
+        setNotice(trashConflictMessage(v.restore, latest));
       } else {
         setNotice(`Couldn’t ${v.restore ? "restore this conversation" : "move this to Trash"}. ${errorMessage(err)}`);
       }
@@ -112,7 +117,22 @@ export function useTrash(mailboxId: string, conversationId: string) {
     if (mutation.isPending || Boolean(c.trashedAt) !== restore) return;
     mutation.mutate({ restore, expectedVersion: c.version });
   };
-  return { trash: (c: ConversationDetail) => run(c, false), restore: (c: ConversationDetail) => run(c, true), busy: mutation.isPending, notice, announce };
+  return {
+    trash: (c: ConversationDetail) => run(c, false),
+    restore: (c: ConversationDetail) => run(c, true),
+    busy: mutation.isPending,
+    notice,
+    announce,
+    clearNotice: () => setNotice(undefined),
+  };
+}
+
+/** A 409 on Trash or Restore: whether someone else already did it, or what to check before trying again. */
+export function trashConflictMessage(restore: boolean, latest: ConversationSummary | undefined): string {
+  if (latest && Boolean(latest.trashedAt) !== restore) {
+    return restore ? "Someone else already restored this conversation." : "Someone else already moved this conversation to Trash.";
+  }
+  return `This conversation changed while you had it open, so it wasn’t ${restore ? "restored" : "moved to Trash"}. Check the latest messages, then try again.`;
 }
 
 export function ThreadPane({
@@ -215,10 +235,19 @@ export function ThreadPane({
           statusBusy={status.busy}
           statusError={status.notice ?? trash.notice}
           trashBusy={trash.busy}
-          onTrash={() => trash.trash(c)}
-          onRestore={() => trash.restore(c)}
+          onTrash={() => {
+            status.clearNotice();
+            trash.trash(c);
+          }}
+          onRestore={() => {
+            status.clearNotice();
+            trash.restore(c);
+          }}
           stale={stale}
-          onStatus={(s) => status.change(c, s)}
+          onStatus={(s) => {
+            trash.clearNotice();
+            status.change(c, s);
+          }}
           onBack={onBack}
           detailsOpen={phone ? detailsPage : detailsOpen}
           detailsAsSheet={phone}
@@ -227,8 +256,12 @@ export function ThreadPane({
           now={now}
         />
       </div>
+      {/* One region each, so a status change announced earlier never hides a later Trash or Restore. */}
       <p className="bp-visually-hidden" role="status">
-        {status.announce || trash.announce}
+        {status.announce}
+      </p>
+      <p className="bp-visually-hidden" role="status">
+        {trash.announce}
       </p>
       {showPage ? (
         <DetailsPage onBack={closeDetails}>
@@ -242,8 +275,11 @@ export function ThreadPane({
                   className="status-option"
                   data-status={s}
                   aria-pressed={c.status === s}
-                  disabled={status.busy}
-                  onClick={() => status.change(c, s)}
+                  disabled={status.busy || Boolean(c.trashedAt)}
+                  onClick={() => {
+                    trash.clearNotice();
+                    status.change(c, s);
+                  }}
                 >
                   <StatusGlyph status={s} />
                   {STATUS_LABEL[s]}

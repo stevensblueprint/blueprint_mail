@@ -70,7 +70,7 @@ export interface ListPaneProps {
   mixed?: boolean;
   /** The Open and Resolved grouping toggle in the header (off on a phone, where space is short). */
   groupToggle?: boolean;
-  /** Trash as the last tab (a phone, which has no sidebar). It shows anyway while Trash is open. */
+  /** Trash as the last tab (a phone, which has no sidebar; on a desktop Trash is in the sidebar). */
   trashTab?: boolean;
   /** Say here when the rows may be out of date. Off where the sidebar says it instead. */
   showFreshness?: boolean;
@@ -197,7 +197,7 @@ export function ListPane(props: ListPaneProps) {
   const keys = useMemo(() => items?.map(rowKey) ?? [], [items]);
   const motionScope = `${title}|${view}|${q}|${grouped ? "grouped" : "days"}|${list.phase}`;
 
-  const withTrash = Boolean(props.trashTab) || view === "trash";
+  const withTrash = Boolean(props.trashTab);
   const tabs = useMemo(
     () =>
       (withTrash ? VIEWS : INBOX_VIEWS).map((v) => {

@@ -63,7 +63,7 @@ Run these before opening a pull request. The deploy workflow runs the same ones,
 - Quoted history folds behind “Show quoted text”: the API marks it `data-quoted="true"` (a quote) or `"rest"` (Outlook’s From/Sent block, which starts history that runs to the end). A forwarded message shows in place, and a body never folds down to nothing (`body.ts`, `body.test.ts`). `e2e/13-inbound-shapes.spec.ts` pins how each shape of incoming mail reads, with shapes from the local API’s `/api/local-dev/inbound-shape`.
 - Keyboard shortcut labels come from `src/lib/platform.ts`: symbols on Apple devices, "Ctrl+Enter" elsewhere, and `aria-keyshortcuts` on the control.
 
-- Move to Trash takes a conversation out of every view except Trash; it stays open with a notice naming the day it's deleted for good, and Restore beside it. Both send `expectedVersion`; a 409 says the conversation changed. New inbound mail or a reply brings a trashed conversation back (the mail service does this).
+- Move to Trash takes a conversation out of every view except Trash; it stays open with a notice naming the day it's deleted for good, and Restore beside it, and focus moves to whichever button undoes the action. Both send `expectedVersion`; a 409 says whether someone else already did it or that the conversation changed. A cached row shows only where it now belongs (`flattenPages`) and a trashed one counts nowhere (`tally`), before the lists refetch. On a desktop Trash is a sidebar place (for every mailbox in the list-style sidebar) without the inbox tabs; a phone has it as the last tab. New inbound mail or a reply brings a trashed conversation back (the mail service does this).
 
 ### Known limitations
 

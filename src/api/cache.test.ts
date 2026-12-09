@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { summary } from "@/test/fixtures";
 import { testClient } from "@/test/render";
 import { applySummary } from "./cache";
-import { keys } from "./queries";
+import { flattenPages, keys } from "./queries";
 import { purgeDate } from "@/lib/format";
 import type { ListConversationsResponse } from "./types";
 
@@ -49,6 +49,15 @@ describe("cache patches", () => {
     applySummary(qc, summary({ version: 5 }));
     expect(qc.getQueryData<ListData>(NEEDS)?.pages[0]?.conversations[0]).not.toHaveProperty("trashedAt");
     expect(qc.getQueryData(keys.detail("hello", "c1"))).not.toHaveProperty("trashedAt");
+  });
+
+  it("shows a cached row only where it now belongs: out of the inbox once trashed, in Trash until restored", () => {
+    const data: ListData = {
+      pages: [{ conversations: [summary(), summary({ id: "c2", trashedAt: "2026-12-08T15:00:00.000Z" })] }, { conversations: [summary()] }],
+      pageParams: [undefined, "next"],
+    };
+    expect(flattenPages(data).items.map((c) => c.id)).toEqual(["c1"]);
+    expect(flattenPages(data, true).items.map((c) => c.id)).toEqual(["c2"]);
   });
 
   it("names the day the daily purge deletes a trashed conversation", () => {
