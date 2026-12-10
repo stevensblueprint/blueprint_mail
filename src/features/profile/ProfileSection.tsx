@@ -5,7 +5,8 @@ import type { Me } from "@/api/types";
 import { ApiFailure } from "@/api/client";
 import { Button, TextInput } from "@/design";
 import { BOOKING_LINK_MAX, checkLink } from "@/features/compose/fillins";
-import { checkRole, profileProblem, useProfileActions } from "./actions";
+import { checkRole, profileProblem, staleSignatures, useProfileActions } from "./actions";
+import { blueprintSignatureRole } from "./signature";
 import { NameField, PhotoField, RoleField, SenderPreview } from "./parts";
 import "./profile.css";
 
@@ -20,7 +21,7 @@ export function ProfileSection({ me }: { me: Me }) {
   const [roleError, setRoleError] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState<"role" | "signature" | "link">();
+  const [busy, setBusy] = useState<"role" | "signature" | "sync" | "link">();
   const linkId = useId();
   const linkInput = useRef<HTMLInputElement>(null);
   const savedLink = me.profile.bookingLink ?? "";
@@ -28,6 +29,11 @@ export function ProfileSection({ me }: { me: Me }) {
   const [linkError, setLinkError] = useState<string>();
   const signatures = useQuery(signaturesQuery()).data;
   const hasDefault = signatures?.some((s) => s.isDefault);
+  const name = me.profile.name || me.name;
+  // A Blueprint signature still showing an older role (saved before signatures followed the role, or
+  // when updating it failed).
+  const stale = signatures && me.profile.role ? staleSignatures(signatures, { name, role: me.profile.role }) : [];
+  const staleRole = stale[0] ? blueprintSignatureRole(stale[0].html, name) : undefined;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -42,10 +48,33 @@ export function ProfileSection({ me }: { me: Me }) {
     setStatus("");
     try {
       const profile = await actions.save({ role: checked.role, ...(me.profile.onboardedAt ? {} : { onboarded: true as const }) });
-      setRole(profile.role ?? checked.role);
-      setStatus("Role saved");
+      const savedRole = profile.role ?? checked.role;
+      setRole(savedRole);
+      try {
+        const updated = await actions.syncSignatureRole({ ...profile, name: profile.name || name, role: savedRole });
+        setStatus(updated ? "Role saved. Your signature shows it now." : "Role saved");
+      } catch {
+        setStatus("Role saved");
+        setProblem("Your role was saved, but your signature still shows the old one. Choose Update signature to try again.");
+      }
     } catch (err) {
       setProblem(profileProblem(err, "profile"));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  /** Brings a Blueprint signature that shows an older role up to date. */
+  const syncSignature = async () => {
+    if (!me.profile.role) return;
+    setBusy("sync");
+    setProblem(undefined);
+    setStatus("");
+    try {
+      await actions.syncSignatureRole({ ...me.profile, name, role: me.profile.role });
+      setStatus("Signature updated");
+    } catch {
+      setProblem("The signature wasn’t updated. Check your connection and try again.");
     } finally {
       setBusy(undefined);
     }
@@ -169,6 +198,14 @@ export function ProfileSection({ me }: { me: Me }) {
           Signature preview
         </h3>
         <SenderPreview me={me} role={role} />
+        {staleRole !== undefined && busy !== "role" ? (
+          <p className="bp-notice">
+            Your signature still says “{staleRole}”.
+            <Button onClick={() => void syncSignature()} disabled={Boolean(busy)}>
+              {busy === "sync" ? "Updating" : "Update signature"}
+            </Button>
+          </p>
+        ) : null}
         {signatures && !hasDefault && me.profile.role ? (
           <div className="set-actions" data-align="start">
             <Button onClick={() => void addSignature()} disabled={Boolean(busy)}>

@@ -50,3 +50,22 @@ export function blueprintSignature({ name, role }: { name: string; role: string 
 
 /** The name the signature is saved under in Settings, Signatures. */
 export const SIGNATURE_NAME = "Blueprint signature";
+
+const textOf = (html: string) =>
+  (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
+
+/**
+ * The role in `html` when it is the Blueprint signature for `name` with its text unedited, as saved
+ * (the mail API rewrites markup, so only the text is compared). Undefined for any other signature,
+ * so a signature the member wrote or changed by hand is never replaced.
+ */
+export function blueprintSignatureRole(html: string, name: string): string | undefined {
+  const cell = new DOMParser().parseFromString(html, "text/html").body.querySelector("table td");
+  const strong = cell?.querySelector("strong");
+  if (!cell || !strong || strong.textContent !== name) return undefined;
+  const role = (cell.textContent ?? "").slice(name.length).replace(/\s+/g, " ").trim();
+  if (!role) return undefined;
+  // With the wordmark (served over https) or with "Stevens Blueprint" as text (a plain-http dev server).
+  const unedited = [blueprintSignature({ name, role }, "https://wordmark.invalid"), blueprintSignature({ name, role }, undefined)].map(textOf);
+  return unedited.includes(textOf(html)) ? role : undefined;
+}

@@ -4,7 +4,7 @@ import { api, ApiFailure, NetworkError } from "@/api/client";
 import { keys, signaturesQuery } from "@/api/queries";
 import type { Profile, ProfileUpdate, Signature } from "@/api/types";
 import { preparePhoto, PhotoProblem } from "./photo";
-import { blueprintSignature, brandOrigin, SIGNATURE_NAME } from "./signature";
+import { blueprintSignature, blueprintSignatureRole, brandOrigin, SIGNATURE_NAME } from "./signature";
 
 export const ROLE_MAX = 60;
 
@@ -14,6 +14,15 @@ export function checkRole(value: string): { role: string } | { problem: string }
   if (!role) return { problem: "Add your role, such as VP of Outreach." };
   if ([...role].length > ROLE_MAX) return { problem: `Keep your role to ${ROLE_MAX} characters.` };
   return { role };
+}
+
+/** The member's unedited Blueprint signatures that show a role other than `profile.role`. */
+export function staleSignatures(list: Signature[], profile: Pick<Profile, "name" | "role">): Signature[] {
+  if (!profile.role) return [];
+  return list.filter((s) => {
+    const role = blueprintSignatureRole(s.html, profile.name);
+    return role !== undefined && role !== profile.role;
+  });
 }
 
 /** A message for a failed profile or photo request. */
@@ -51,6 +60,30 @@ export function useProfileActions() {
       qc.setQueryData<Signature[]>(keys.signatures, (cur) => [...(cur ?? []).filter((s) => s.id !== created.id), created]);
       void qc.invalidateQueries({ queryKey: keys.signatures });
       return created;
+    },
+
+    /**
+     * Rewrites each of the member's unedited Blueprint signatures that shows a different role, so the
+     * signature follows the role. Signatures written or changed by hand are left alone. Returns how
+     * many were rewritten.
+     */
+    async syncSignatureRole(profile: Profile & { role: string }): Promise<number> {
+      const list = await qc.fetchQuery({ ...signaturesQuery(), staleTime: 0 });
+      const stale = staleSignatures(list, profile);
+      const updated = await Promise.all(
+        stale.map((s) =>
+          api.updateSignature(s.id, {
+            name: s.name,
+            html: blueprintSignature({ name: profile.name, role: profile.role }, brandOrigin()),
+            isDefault: s.isDefault,
+          }),
+        ),
+      );
+      if (updated.length) {
+        qc.setQueryData<Signature[]>(keys.signatures, (cur) => (cur ?? []).map((s) => updated.find((u) => u.id === s.id) ?? s));
+        void qc.invalidateQueries({ queryKey: keys.signatures });
+      }
+      return updated.length;
     },
 
     /** Checks, redraws and uploads a photo, then makes it the member's photo. */

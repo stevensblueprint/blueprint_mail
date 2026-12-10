@@ -407,3 +407,45 @@ test("templates: edit one in place from the picker, and save an email as a new o
   expect(after.find((x) => x.name === `Survivor ${t}`)?.html).toContain("A draft that must survive.");
   await expect(message).toContainText("A draft that must survive.");
 });
+
+/** Bob's Blueprint signature, as the API stores it. */
+async function bobsBlueprintSignature() {
+  const list = (await callApi<(Sig & { id: string })[]>("bob", "GET", "/signatures")).body;
+  return list.find((s) => s.name === "Blueprint signature")!;
+}
+const roleLine = (role: string) => new RegExp(`<strong style="font-weight:600">Bob Ruiz</strong><br ?/?>${role}<`);
+
+test("profile: saving a new role updates the Blueprint signature, and an out-of-date one can be updated", async ({ page }) => {
+  // Bob finished the welcome card above: role Treasurer, with the Blueprint signature as his default.
+  expect((await bobsBlueprintSignature()).html).toMatch(roleLine("Treasurer"));
+
+  await actAs(page, "bob");
+  await page.goto("/settings/profile");
+  const role = page.getByRole("textbox", { name: "Role" });
+  await role.fill("VP of Finance");
+  await page.getByRole("button", { name: "Save role" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Role saved" })).toHaveText("Role saved. Your signature shows it now.");
+  await expect.poll(async () => (await bobsBlueprintSignature()).html).toMatch(roleLine("VP of Finance"));
+  expect((await bobsBlueprintSignature()).isDefault).toBe(true);
+
+  // A signature still showing an older role (saved before signatures followed the role) offers an update.
+  const sig = await bobsBlueprintSignature();
+  await callApi("bob", "PUT", `/signatures/${sig.id}`, { name: sig.name, html: sig.html.replace("VP of Finance", "Treasurer"), isDefault: true });
+  await page.reload();
+  const notice = page.getByText("Your signature still says “Treasurer”.");
+  await expect(notice).toBeVisible();
+  await page.getByRole("button", { name: "Update signature" }).click();
+  await expect(notice).toBeHidden();
+  await expect.poll(async () => (await bobsBlueprintSignature()).html).toMatch(roleLine("VP of Finance"));
+
+  // A signature changed by hand is left as it is.
+  const edited = (await bobsBlueprintSignature()).html.replace("sitblueprint.com</a>", "sitblueprint.com</a> · he/him");
+  await callApi("bob", "PUT", `/signatures/${sig.id}`, { name: sig.name, html: edited, isDefault: true });
+  await page.reload();
+  await role.fill("Treasurer");
+  await page.getByRole("button", { name: "Save role" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Role saved" })).toHaveText("Role saved");
+  expect((await bobsBlueprintSignature()).html).toMatch(roleLine("VP of Finance"));
+  expect((await bobsBlueprintSignature()).html).toContain("he/him");
+  await expect(page.getByText(/Your signature still says/)).toHaveCount(0);
+});
