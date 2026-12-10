@@ -75,6 +75,25 @@ describe("blueprintSignatureRole", () => {
     expect(blueprintSignatureRole(STORED, "Sam Example")).toBeUndefined();
     expect(blueprintSignatureRole("<p>Priya Example<br>VP of Outreach</p>", "Priya Example")).toBeUndefined();
   });
+
+  it("leaves alone a Blueprint signature with a line added, its wordmark changed, or a link changed", () => {
+    const cases = [
+      STORED.replace("VP of Outreach &amp; Events</td>", "VP of Outreach &amp; Events<br />she/her</td>"),
+      STORED.replace(/<img [^>]*\/>/, ""),
+      STORED.replace("/brand/wordmark-blue@3x.png", "/brand/custom-logo.png"),
+      STORED.replace('href="https://sitblueprint.com/" style="color:#0068cc;text-decoration:none" rel="noopener noreferrer">sitblueprint.com', 'href="https://example.org/" style="color:#0068cc;text-decoration:none" rel="noopener noreferrer">sitblueprint.com'),
+      STORED.replace("VP of Outreach &amp; Events", "<em>VP of Outreach &amp; Events</em>"),
+      STORED.replace("<strong", "Hi <strong"),
+      STORED + "<p>Sent from my phone</p>",
+    ];
+    for (const html of cases) expect(blueprintSignatureRole(html, "Priya Example")).toBeUndefined();
+    expect(blueprintSignatureRole(STORED.replace("Priya Example", ""), "")).toBeUndefined();
+  });
+
+  it("allows whitespace between tags and a role that contains the name", () => {
+    expect(blueprintSignatureRole(STORED.replaceAll("<tr>", "\n  <tr>").replace("<td style=\"font-size:14px;line-height:20px\"><strong", "<td style=\"font-size:14px;line-height:20px\">\n<strong"), "Priya Example")).toBe("VP of Outreach & Events");
+    expect(blueprintSignatureRole(STORED.replace("VP of Outreach &amp; Events", "Priya Example Fellow"), "Priya Example")).toBe("Priya Example Fellow");
+  });
 });
 
 const sig = (id: string, role: string, html = blueprintSignature({ name: "Priya Example", role }, ORIGIN)) => ({ id, name: "Blueprint signature", html, isDefault: id === "a", updatedAt: "" });
@@ -85,5 +104,10 @@ describe("staleSignatures", () => {
     const list = [sig("a", "VP of Outreach"), sig("b", "Treasurer"), sig("c", "", "<p>Priya, by hand</p>")];
     expect(staleSignatures(list, { name: "Priya Example", role: "Treasurer" }).map((s) => s.id)).toEqual(["a"]);
     expect(staleSignatures(list, { name: "Priya Example", role: undefined })).toEqual([]);
+  });
+
+  it("lists the default signature first", () => {
+    const list = [{ ...sig("x", "Secretary"), name: "Archive" }, sig("a", "VP of Outreach")];
+    expect(staleSignatures(list, { name: "Priya Example", role: "Treasurer" }).map((s) => s.id)).toEqual(["a", "x"]);
   });
 });

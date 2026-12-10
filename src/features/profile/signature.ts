@@ -51,21 +51,43 @@ export function blueprintSignature({ name, role }: { name: string; role: string 
 /** The name the signature is saved under in Settings, Signatures. */
 export const SIGNATURE_NAME = "Blueprint signature";
 
-const textOf = (html: string) =>
-  (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
+/** Child nodes that matter: elements, and text that isn't only whitespace. */
+const parts = (el: Element) => [...el.childNodes].filter((n) => n.nodeType === Node.ELEMENT_NODE || (n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== ""));
+const isTag = (n: Node | undefined, tag: string): n is Element => n?.nodeType === Node.ELEMENT_NODE && (n as Element).tagName === tag.toUpperCase();
+const onlyChild = (el: Element | undefined, tag: string) => {
+  const kids = el ? parts(el) : [];
+  return kids.length === 1 && isTag(kids[0], tag) ? kids[0] : undefined;
+};
+const siteLink = (a: Element | undefined): a is Element => a?.getAttribute("href") === BLUEPRINT_SITE;
 
 /**
- * The role in `html` when it is the Blueprint signature for `name` with its text unedited, as saved
- * (the mail API rewrites markup, so only the text is compared). Undefined for any other signature,
- * so a signature the member wrote or changed by hand is never replaced.
+ * The role in `html` when it is the Blueprint signature for `name`, unedited: the same three rows as
+ * `blueprintSignature` builds, with only the role differing. The mail API rewrites markup (`<br />`,
+ * `rel`, entities), so tags, text and the two links are checked rather than the exact HTML. Any other
+ * signature, including one changed by hand, gives undefined, so it is never replaced.
  */
 export function blueprintSignatureRole(html: string, name: string): string | undefined {
-  const cell = new DOMParser().parseFromString(html, "text/html").body.querySelector("table td");
-  const strong = cell?.querySelector("strong");
-  if (!cell || !strong || strong.textContent !== name) return undefined;
-  const role = (cell.textContent ?? "").slice(name.length).replace(/\s+/g, " ").trim();
-  if (!role) return undefined;
-  // With the wordmark (served over https) or with "Stevens Blueprint" as text (a plain-http dev server).
-  const unedited = [blueprintSignature({ name, role }, "https://wordmark.invalid"), blueprintSignature({ name, role }, undefined)].map(textOf);
-  return unedited.includes(textOf(html)) ? role : undefined;
+  if (!name.trim()) return undefined;
+  const body = new DOMParser().parseFromString(html, "text/html").body;
+  const table = onlyChild(body, "table");
+  const rows = table ? [...table.querySelectorAll(":scope > tbody > tr, :scope > tr")] : [];
+  if (rows.length !== 3) return undefined;
+  const [first, second, third] = rows.map((r) => onlyChild(r, "td"));
+
+  const line = first ? parts(first) : [];
+  const [strong, br, role] = line;
+  if (line.length !== 3 || !isTag(strong, "strong") || !isTag(br, "br") || role?.nodeType !== Node.TEXT_NODE) return undefined;
+  if (parts(strong).length !== 1 || strong.textContent !== name) return undefined;
+  const text = (role.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  const org = onlyChild(second, "a");
+  const mark = org ? parts(org) : [];
+  const wordmark =
+    mark.length === 1 &&
+    ((isTag(mark[0], "img") && mark[0].getAttribute("alt") === "Stevens Blueprint" && (mark[0].getAttribute("src") ?? "").endsWith(WORDMARK.path)) ||
+      (isTag(mark[0], "span") && mark[0].textContent === "Stevens Blueprint"));
+
+  const site = onlyChild(third, "a");
+  const siteText = site && parts(site).length === 1 && site.textContent === "sitblueprint.com";
+  return text && siteLink(org) && wordmark && siteLink(site) && siteText ? text : undefined;
 }

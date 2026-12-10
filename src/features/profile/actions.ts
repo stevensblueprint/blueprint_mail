@@ -19,10 +19,12 @@ export function checkRole(value: string): { role: string } | { problem: string }
 /** The member's unedited Blueprint signatures that show a role other than `profile.role`. */
 export function staleSignatures(list: Signature[], profile: Pick<Profile, "name" | "role">): Signature[] {
   if (!profile.role) return [];
-  return list.filter((s) => {
-    const role = blueprintSignatureRole(s.html, profile.name);
-    return role !== undefined && role !== profile.role;
-  });
+  return list
+    .filter((s) => {
+      const role = blueprintSignatureRole(s.html, profile.name);
+      return role !== undefined && role !== profile.role;
+    })
+    .toSorted((a, b) => Number(b.isDefault) - Number(a.isDefault));
 }
 
 /** A message for a failed profile or photo request. */
@@ -70,19 +72,15 @@ export function useProfileActions() {
     async syncSignatureRole(profile: Profile & { role: string }): Promise<number> {
       const list = await qc.fetchQuery({ ...signaturesQuery(), staleTime: 0 });
       const stale = staleSignatures(list, profile);
-      const updated = await Promise.all(
-        stale.map((s) =>
-          api.updateSignature(s.id, {
-            name: s.name,
-            html: blueprintSignature({ name: profile.name, role: profile.role }, brandOrigin()),
-            isDefault: s.isDefault,
-          }),
-        ),
-      );
-      if (updated.length) {
-        qc.setQueryData<Signature[]>(keys.signatures, (cur) => (cur ?? []).map((s) => updated.find((u) => u.id === s.id) ?? s));
-        void qc.invalidateQueries({ queryKey: keys.signatures });
-      }
+      if (!stale.length) return 0;
+      const html = blueprintSignature({ name: profile.name, role: profile.role }, brandOrigin());
+      const results = await Promise.allSettled(stale.map((s) => api.updateSignature(s.id, { name: s.name, html, isDefault: s.isDefault })));
+      const updated = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+      // Keeps the ones that were updated even when another failed.
+      qc.setQueryData<Signature[]>(keys.signatures, (cur) => (cur ?? list).map((s) => updated.find((u) => u.id === s.id) ?? s));
+      void qc.invalidateQueries({ queryKey: keys.signatures });
+      const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (failed) throw failed.reason;
       return updated.length;
     },
 
