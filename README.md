@@ -156,7 +156,7 @@ The job has no `environment:` key on purpose: it would change the OIDC token sub
 
 ## Look
 
-The app is a rounded window on a pale blue ground (`--bp-frame-ground`) with a light sidebar under the dark lockup, the open conversation as a solid blue row, and messages as white cards on grey. On a phone the list is a white sheet on the same ground. Sign-in, no access, not found, errors and the loading screens use the Blueprint website's blue field (`--bp-field`) with the white lockup and the duck (`src/app/PageState.tsx`).
+The app fills the window edge to edge, with a light sidebar under the dark lockup, the open conversation as a solid blue row, and messages as white cards on grey. On a phone the list is a white sheet on a pale blue ground (`--bp-frame-ground`). Sign-in, no access, not found, errors and the loading screens use the Blueprint website's blue field (`--bp-field`) with the white lockup and the duck (`src/app/PageState.tsx`).
 
 Brand files (mark, wordmarks, the duck) are listed in one place, `src/assets/brand.ts`, with the export sizes and measurements used by the lockup CSS. The mark and wordmarks are exported at exactly the size they are shown, at 1x, 2x and 3x, and served with `srcset`; re-export them from the source artwork, which isn't in this repository, rather than resizing them in CSS. Byte is drawn in SVG (`src/design/mascots/Byte.tsx`). Favicons are in `public/`. Byte appears in empty lists and panes; the duck on full-page states.
 

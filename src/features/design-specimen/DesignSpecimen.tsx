@@ -354,7 +354,7 @@ export default function DesignSpecimen() {
 
       <Section id="spec-brand" title="Brand">
         <p className="spec-lede">
-          The app is a rounded window on a pale blue ground with a light sidebar under the dark lockup. Sign-in and every
+          The app fills the window, with a light sidebar under the dark lockup; on a phone the list is a white sheet on a pale blue ground. Sign-in and every
           other full-page state use the website’s blue field with the white lockup and the duck. Byte marks empty lists and
           panes. Both mascots move slowly (Byte floats, its tail ripples, its droplet drifts and it blinks; the duck walks
           its island) and stand still when the system asks for reduced motion.
