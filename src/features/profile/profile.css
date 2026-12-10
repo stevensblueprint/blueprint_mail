@@ -1,0 +1,188 @@
+/* Profile: the first sign-in card, Settings > Profile, and the parts they share. */
+
+/*
+ * The first sign-in card sits in the page: centred in the empty reading area, at the top of an
+ * open conversation, or above the list on a phone. No scrim and no fixed position: the inbox
+ * around it keeps working. Wide enough, its fields and the preview sit side by side.
+ */
+.prf-card {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--bp-space-4);
+  width: min(720px, 100%);
+  padding: var(--bp-space-5);
+  border-radius: var(--bp-radius-xl);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-lift);
+  animation: prf-rise var(--bp-base) var(--bp-ease);
+}
+@keyframes prf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.thread-empty[data-welcome] {
+  align-content: start;
+  overflow-y: auto;
+  padding: var(--bp-space-8) var(--bp-gutter);
+}
+.thread-welcome {
+  flex: none;
+  max-height: 55%;
+  overflow-y: auto;
+  padding: var(--bp-space-4) var(--bp-space-5) 0;
+}
+.thread-welcome .prf-card {
+  width: 100%;
+}
+.list-banner {
+  padding: var(--bp-space-2) var(--bp-space-3) var(--bp-space-3);
+}
+.list-banner .prf-card {
+  width: 100%;
+  padding: var(--bp-space-4);
+}
+
+.prf-card-head {
+  display: grid;
+  gap: var(--bp-space-1);
+}
+.prf-card-title {
+  font-size: var(--bp-text-lg);
+  font-weight: var(--bp-weight-strong);
+  line-height: var(--bp-leading-tight);
+}
+.prf-card-text {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-sm);
+}
+.prf-card-form {
+  display: grid;
+  gap: var(--bp-space-4);
+}
+.prf-card-fields {
+  display: grid;
+  align-content: start;
+  gap: var(--bp-space-4);
+}
+@container (min-width: 600px) {
+  .prf-card-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--bp-space-6);
+  }
+  .prf-card-form > :not(.prf-card-fields, .prf-preview) {
+    grid-column: 1 / -1;
+  }
+  .prf-card-form > .prf-preview {
+    align-content: start;
+  }
+}
+.prf-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bp-space-2);
+}
+
+.prf-field-label {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.prf-optional {
+  color: var(--bp-muted);
+  font-weight: var(--bp-weight-regular);
+}
+.bp-input.prf-readonly {
+  background: var(--bp-sunk);
+  box-shadow: none;
+  color: var(--bp-ink-2);
+}
+
+/* Photo: avatar, actions, then the hint under them. */
+.prf-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-4);
+}
+.prf-photo-main {
+  display: grid;
+  gap: var(--bp-space-1);
+  min-width: 0;
+}
+.prf-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-2);
+}
+.prf-hint {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.prf-error {
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+}
+
+/* The preview is drawn like a received email: a From line, then the signature as sent. */
+.prf-preview {
+  display: grid;
+  gap: var(--bp-space-2);
+  margin: 0;
+}
+.prf-preview-label {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.prf-preview-mail {
+  padding: var(--bp-space-3) var(--bp-space-4) var(--bp-space-4);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-sunk);
+  font-size: var(--bp-text-sm);
+}
+.prf-preview-from {
+  overflow-wrap: anywhere;
+  padding-bottom: var(--bp-space-2);
+  border-bottom: 1px solid var(--bp-line);
+  color: var(--bp-ink-2);
+}
+.prf-preview-from strong {
+  color: var(--bp-ink);
+  font-weight: var(--bp-weight-medium);
+}
+.prf-preview-sig {
+  color: var(--bp-ink);
+  overflow-wrap: anywhere;
+}
+.prf-preview-sig table {
+  max-width: 100%;
+}
+.prf-preview-sig img {
+  max-width: 100%;
+}
+/* Until a role is typed, its stand-in reads as a placeholder. */
+.prf-preview-sig[data-empty-role] tr:first-child td {
+  color: var(--bp-placeholder);
+}
+.prf-preview-sig[data-empty-role] tr:first-child strong {
+  color: var(--bp-ink);
+}
+
+/* Settings > Profile */
+.prf-settings {
+  display: grid;
+  gap: var(--bp-space-4);
+  padding: var(--bp-space-5);
+}
+.prf-settings .set-actions {
+  margin-top: 0;
+}
+.prf-section-title {
+  font-size: var(--bp-text-sm);
+  font-weight: var(--bp-weight-medium);
+}
+.prf-settings-preview {
+  display: grid;
+  gap: var(--bp-space-3);
+}

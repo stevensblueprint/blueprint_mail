@@ -1,0 +1,421 @@
+/* Rich text editor. Values come from src/design/tokens.css. */
+
+.ed {
+  display: grid;
+  min-width: 0;
+}
+
+.ed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: var(--bp-space-1) 0 var(--bp-space-2);
+  border-bottom: 1px solid var(--bp-line);
+  margin-bottom: var(--bp-space-2);
+}
+.ed-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--bp-space-1);
+  background: var(--bp-line-strong);
+}
+
+.ed-content {
+  min-height: calc(var(--ed-min-rows, 6) * 1.6em);
+  padding: var(--bp-space-1) 0;
+  color: var(--bp-ink);
+  font-size: var(--bp-text-md);
+  line-height: 1.6;
+  outline: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.ed-content:focus-visible {
+  outline: none;
+}
+/* Paragraph spacing close to what recipients' mail clients show for <p>. */
+.ed-content p {
+  margin: 0;
+}
+.ed-content > :not(:first-child) {
+  margin-top: 0.75em;
+}
+.ed-content h1,
+.ed-content h2,
+.ed-content h3 {
+  margin: 0.6em 0 0.2em;
+  font-weight: var(--bp-weight-strong);
+  line-height: var(--bp-leading-tight);
+}
+.ed-content h1 {
+  font-size: var(--bp-text-xl);
+}
+.ed-content h2 {
+  font-size: var(--bp-text-lg);
+}
+.ed-content h3 {
+  font-size: var(--bp-text-md);
+}
+.ed-content ul,
+.ed-content ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.ed-content li p {
+  margin: 0;
+}
+.ed-content blockquote {
+  margin: 0;
+  padding-left: var(--bp-space-3);
+  border-left: 2px solid var(--bp-line-strong);
+  color: var(--bp-ink-2);
+}
+.ed-content hr {
+  border: 0;
+  border-top: 1px solid var(--bp-line-strong);
+}
+.ed-content a {
+  color: var(--bp-accent-ink);
+  text-decoration: underline;
+}
+.ed-content img {
+  max-width: 100%;
+  height: auto;
+}
+.ed-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--bp-placeholder);
+  pointer-events: none;
+}
+.ed[data-disabled] .ed-content {
+  color: var(--bp-muted);
+}
+
+/* Link popover (surface: .bp-popover in the design system) */
+.ed-link-form {
+  display: grid;
+  gap: 6px;
+}
+.ed-link-form label {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.ed-link-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bp-space-2);
+  margin-top: var(--bp-space-1);
+}
+.ed-error {
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+}
+
+@media (max-width: 759px) {
+  .ed-content {
+    font-size: 16px;
+  }
+}
+
+/*
+ * Fill-in chips (FillInChip): an unfilled "[their organization]" from a template. Quiet at rest (a
+ * dashed outline in the neutral placeholder colour, which keeps 3:1 against the page), the focus
+ * ring while active, and plain text again once filled in.
+ */
+.fi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin: 0 1px;
+  padding: 0 6px 0 5px;
+  border: 1px dashed var(--bp-placeholder);
+  border-radius: var(--bp-radius-xs);
+  background: var(--bp-wash);
+  color: var(--bp-ink);
+  line-height: 1.4;
+  vertical-align: baseline;
+  cursor: text;
+}
+.fi:focus-within {
+  border-style: solid;
+  border-color: var(--bp-focus);
+  background: var(--bp-surface);
+  box-shadow: 0 0 0 1px var(--bp-focus);
+}
+.fi-icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--bp-muted);
+}
+.fi:focus-within .fi-icon {
+  color: var(--bp-accent-ink);
+}
+.fi-field {
+  display: inline-grid;
+  min-width: 2ch;
+  max-width: min(26em, 100%);
+}
+.fi-sizer,
+.fi-input {
+  grid-area: 1 / 1;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.fi-sizer {
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+.fi-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-overflow: ellipsis;
+  scroll-margin: var(--bp-space-4) 0 120px;
+}
+.fi-input::placeholder {
+  color: var(--bp-muted);
+  opacity: 1;
+}
+.fi-input:focus-visible {
+  outline: none;
+}
+@media (max-width: 759px), (pointer: coarse) {
+  /* 16px so iOS Safari doesn't zoom when a chip takes focus. */
+  .fi {
+    font-size: max(1em, 16px);
+  }
+}
+
+/* Text that just replaced a chip settles in. */
+.fi-settle {
+  animation: fi-settle var(--bp-fast) var(--bp-ease);
+}
+@keyframes fi-settle {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/*
+ * Suggestions: on a desktop, a small popover right above the chip (below only when there's no
+ * room above: in the composer, or in the window for a reply box), the question over a row of
+ * pills. On a phone, a strip (see below).
+ */
+.fi-pop {
+  z-index: 70;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--bp-space-2);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-overlay);
+  font-size: var(--bp-text-sm);
+  animation: fi-rise var(--bp-fast) var(--bp-ease);
+}
+.fi-pop[data-side="bottom"] {
+  animation-name: fi-drop;
+}
+/* Moving from one chip to the next swaps the suggestions in place (FillInChip). */
+.fi-pop[data-instant] {
+  animation: none;
+}
+/* Its chip is scrolled out of the composer's text: the suggestions wait out of sight (FillInChip). */
+.fi-pop[data-detached] {
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes fi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fi-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.fi-question {
+  padding: 2px var(--bp-space-2) var(--bp-space-1);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.fi-options {
+  display: grid;
+}
+.fi-options[hidden],
+.fi-pop[data-layout] .fi-options[hidden] {
+  display: none;
+}
+.fi-option {
+  overflow: hidden;
+  padding: 6px var(--bp-space-2);
+  border-radius: var(--bp-radius-sm);
+  color: var(--bp-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.fi-option[aria-selected="true"] {
+  background: var(--bp-hover);
+}
+.fi-hint,
+.fi-error {
+  padding: 2px var(--bp-space-2);
+  font-size: var(--bp-text-xs);
+}
+.fi-hint {
+  color: var(--bp-muted);
+}
+.fi-error {
+  color: var(--bp-danger);
+}
+.fi-error[hidden] {
+  display: none;
+}
+.fi-save {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-1) var(--bp-space-2);
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+}
+.fi-save input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bp-action);
+}
+
+/*
+ * Desktop popover: it grows out of the chip when opened (a click, or the first chip of a template),
+ * and just moves when Tab or Enter goes to the next chip (data-instant).
+ */
+.fi-pop[data-layout="float"] {
+  width: max-content;
+  min-width: 0;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: var(--bp-space-2) var(--bp-space-3) var(--bp-space-3);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation-name: fi-pop-in;
+}
+.fi-pop[data-layout="float"][data-instant] {
+  animation: none;
+}
+@keyframes fi-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.fi-pop[data-layout="float"] .fi-question {
+  padding: 2px 0 var(--bp-space-1);
+}
+.fi-pop:is([data-layout="float"], [data-layout="dock"]) .fi-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-1) var(--bp-space-2);
+}
+.fi-pop[data-layout="float"] .fi-option {
+  max-width: 100%;
+  padding: 4px var(--bp-space-3);
+  border: 1px solid var(--bp-line-strong);
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-surface);
+}
+.fi-pop:is([data-layout="float"], [data-layout="dock"]) .fi-option[aria-selected="true"] {
+  border-color: var(--bp-focus);
+  background: var(--bp-surface);
+  box-shadow: 0 0 0 1px var(--bp-focus);
+}
+.fi-pop[data-layout="float"] :is(.fi-hint, .fi-error, .fi-save) {
+  padding: var(--bp-space-1) 0 0;
+}
+
+/*
+ * Phone, no on-screen keyboard: a row across the composer's dock, just above its toolbar, so Send
+ * and the tools stay where they are and reachable. The question, then the suggestions to tap.
+ */
+.fi-pop[data-layout="dock"] {
+  z-index: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bp-space-1);
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  padding: var(--bp-space-2) var(--bp-space-3);
+  border-top: 1px solid var(--bp-line);
+  border-radius: 0;
+  background: var(--bp-wash);
+  box-shadow: none;
+}
+.fi-pop[data-layout="dock"] .fi-question {
+  padding: 0;
+}
+.fi-pop[data-layout="dock"] .fi-options {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.fi-pop[data-layout="dock"] .fi-option {
+  flex: none;
+  max-width: 80vw;
+  min-height: 44px;
+  padding: 0 var(--bp-space-3);
+  border: 1px solid var(--bp-line-strong);
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-surface);
+  line-height: 42px;
+}
+.fi-pop[data-layout="dock"] :is(.fi-hint, .fi-error) {
+  padding: 0;
+}
+.fi-pop[data-layout="dock"] .fi-save {
+  min-height: 44px;
+  padding: 0;
+}
+
+/* On a phone: one compact strip resting on the keyboard (or the bottom of the screen). */
+.fi-pop[data-layout="strip"] {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100vw;
+  min-width: 0;
+  max-width: none;
+  padding: var(--bp-space-2) var(--bp-space-3) calc(var(--bp-space-2) + env(safe-area-inset-bottom));
+  border-radius: var(--bp-radius-lg) var(--bp-radius-lg) 0 0;
+}
+.fi-pop[data-layout="strip"] .fi-options {
+  display: flex;
+  gap: var(--bp-space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.fi-pop[data-layout="strip"] .fi-option {
+  flex: none;
+  max-width: 80vw;
+  min-height: 44px;
+  padding: 0 var(--bp-space-3);
+  border: 1px solid var(--bp-line-strong);
+  border-radius: var(--bp-radius-full);
+  line-height: 42px;
+}
+.fi-pop[data-layout="strip"] .fi-save {
+  min-height: 44px;
+}

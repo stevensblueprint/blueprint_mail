@@ -1,0 +1,749 @@
+/* Composer styles use the shared design tokens. */
+
+.cmp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* A long unbroken name or link (in the text or the signature) wraps instead of widening the box. */
+  overflow-wrap: anywhere;
+  border-radius: var(--bp-radius-xl);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-raise);
+  container-type: inline-size;
+  transition: box-shadow var(--bp-fast) var(--bp-ease);
+}
+/*
+ * Where the card's height is capped (the reply box, New email in the pane, the phone sheet), the
+ * card keeps its header and its toolbar in view and only the text between them scrolls. On a
+ * screen too short even for that, the whole card scrolls and the toolbar sticks to its bottom.
+ */
+.cmp-reply {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cmp-reply > .cmp {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.cmp-reply > .cmp,
+.cmp-pane > .cmp,
+.cmp-dialog > .cmp {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:is(.cmp-reply, .cmp-pane, .cmp-dialog) > .cmp:not([data-collapsed]) .cmp-body {
+  min-height: 4.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/*
+ * A reply's text has no rules around it, so while it scrolls a hairline marks the edge it scrolls
+ * under: at the top once it has moved, at the bottom while there's more below. Tied to the scroll
+ * position (no timing), and only where scroll-driven animations exist; elsewhere there's no line.
+ */
+@supports (animation-timeline: scroll()) {
+  .cmp-reply > .cmp:not([data-collapsed]) .cmp-body {
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    animation:
+      cmp-edge-top linear both,
+      cmp-edge-bottom linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 12px,
+      calc(100% - 12px) 100%;
+  }
+}
+@keyframes cmp-edge-top {
+  to {
+    border-top-color: var(--bp-line);
+  }
+}
+@keyframes cmp-edge-bottom {
+  from {
+    border-bottom-color: var(--bp-line);
+  }
+}
+.cmp-reply .cmp:focus-within {
+  box-shadow: var(--bp-raise-focus);
+}
+
+/* A reply at rest: the placeholder line, then the tool row with a grey send circle */
+.cmp[data-collapsed] {
+  cursor: text;
+}
+.cmp[data-collapsed] .cmp-body {
+  padding: 14px var(--bp-space-3) 0 var(--bp-space-4);
+}
+.cmp[data-collapsed] .ed-content {
+  min-height: 24px;
+}
+.cmp[data-collapsed] .cmp-footer {
+  padding: var(--bp-space-2) var(--bp-space-3) 10px var(--bp-space-3);
+}
+/* Opening the reply box: what it adds (To and From, the signature, the quote) fades in as it grows. */
+.cmp-reply .cmp:not([data-collapsed]) :is(.cmp-lines, .cmp-signature, .cmp-quote) {
+  animation: bp-fade var(--bp-fast) var(--bp-ease);
+}
+.cmp-send-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-sunk);
+  color: var(--bp-placeholder);
+}
+.cmp-send-dot svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* A reply's To and From as a summary; Edit opens the fields */
+.cmp-lines {
+  display: grid;
+  padding: var(--bp-space-2) var(--bp-space-3) 0 var(--bp-space-4);
+}
+.cmp-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bp-space-2);
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 0;
+  font-size: var(--bp-text-sm);
+  line-height: 20px;
+}
+.cmp-line-label {
+  flex: none;
+  width: 40px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.cmp-line-value {
+  flex: 1;
+  min-width: 0;
+}
+.cmp-line-soft {
+  color: var(--bp-ink-2);
+}
+.cmp-line-cc,
+.cmp-line-empty {
+  color: var(--bp-muted);
+}
+.cmp-token {
+  white-space: nowrap;
+}
+.cmp-line-toggle {
+  flex: none;
+  min-height: 28px;
+  margin: -4px 0;
+  padding: 0 var(--bp-space-2);
+  border: 0;
+  border-radius: var(--bp-radius-sm);
+  background: transparent;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  transition: background-color var(--bp-fast) var(--bp-ease), color var(--bp-fast) var(--bp-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cmp-line-toggle:hover {
+    background: var(--bp-wash);
+    color: var(--bp-ink);
+  }
+}
+
+/* Header rows: FieldRow and ChipRow from the design system */
+.cmp-fields {
+  display: grid;
+  padding: var(--bp-space-2) var(--bp-space-4);
+}
+.cmp-fields[hidden] {
+  display: none;
+}
+
+/* Subject and body errors */
+.cmp-field-error {
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+}
+.cmp-field-error[hidden] {
+  display: none;
+}
+
+/*
+ * From row: the design system's MailboxChip, then who recipients see as the sender as helper text
+ * on its own line, starting under the chip's address (10px padding, 8px dot, 8px gap). One line at
+ * every width; a long name ends in an ellipsis with the full text on hover.
+ */
+.cmp-from-wrap {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+.cmp-from-as {
+  max-width: 100%;
+  overflow: hidden;
+  padding-left: 26px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Subject (new email) */
+.cmp-subject {
+  display: grid;
+  gap: 4px;
+  padding: var(--bp-space-2) var(--bp-space-4);
+  border-top: 1px solid var(--bp-line);
+}
+.cmp-subject-input {
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-medium);
+  outline: none;
+}
+/* A template subject with fill-ins: its text and chips, until they're filled in. */
+.cmp-subject-fill {
+  min-height: 32px;
+  padding: 4px 0;
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-medium);
+  line-height: 1.6;
+}
+.cmp-subject-fill .fi {
+  font-weight: var(--bp-weight-regular);
+}
+.cmp-subject-input::placeholder {
+  color: var(--bp-placeholder);
+  font-weight: var(--bp-weight-regular);
+}
+
+/* Body */
+.cmp-body {
+  display: grid;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-3) var(--bp-space-4);
+  border-top: 1px solid var(--bp-line);
+}
+/* A reply has no rules inside: summary, text, signature, tools */
+.cmp-reply .cmp-body {
+  padding-top: var(--bp-space-2);
+  border-top: 0;
+}
+.cmp-reply .cmp-signature {
+  margin-top: var(--bp-space-2);
+}
+.cmp-signature {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-sm);
+  line-height: 1.5;
+}
+.cmp-signature p {
+  margin: 0;
+}
+.cmp-sig-link {
+  color: var(--bp-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cmp-signature img {
+  max-width: 100%;
+  height: auto;
+}
+.cmp-quote {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  margin-left: -6px;
+}
+.cmp-quote .bp-icon-btn {
+  width: 32px;
+  height: 24px;
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-sunk);
+}
+.cmp-quote .bp-icon-btn[aria-pressed="false"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong);
+}
+.cmp-quote-text {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+
+/* Attachments */
+.cmp-files {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--bp-line);
+}
+.cmp-files li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  gap: var(--bp-space-2);
+  align-items: center;
+  min-height: 36px;
+  border-bottom: 1px solid var(--bp-line);
+}
+.cmp-files li > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--bp-muted);
+}
+.cmp-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmp-file-size {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The bottom of the box: the active fill-in's suggestions, then the toolbar. It stays in view
+ * while a long email scrolls, so Send and the suggestions are always reachable.
+ */
+.cmp-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  border-radius: 0 0 var(--bp-radius-xl) var(--bp-radius-xl);
+  background: var(--bp-surface);
+}
+.cmp-fill-strip:empty {
+  display: none;
+}
+
+/* Footer: tools left; the one-line error, status, hint and send right */
+.cmp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bp-space-1) var(--bp-space-2);
+  padding: var(--bp-space-2) var(--bp-space-3) var(--bp-space-3) var(--bp-space-3);
+}
+.cmp[data-mode="new"] .cmp-footer {
+  border-top: 1px solid var(--bp-line);
+}
+.cmp-error {
+  flex: 1 1 0;
+  min-width: 12ch;
+  color: var(--bp-danger);
+  font-size: var(--bp-text-xs);
+  text-align: right;
+  text-wrap: pretty;
+}
+.cmp-error[data-tone="quiet"] {
+  color: var(--bp-ink-2);
+}
+.cmp-error + .cmp-send {
+  margin-left: 0;
+}
+/* A box under 720px keeps the bar to tools and Send: the shortcut hint and "Draft saved" step aside */
+@container (max-width: 720px) {
+  .cmp-kbd,
+  .cmp-status[data-state="idle"] {
+    display: none;
+  }
+}
+/* A narrow box puts the error on its own line above the bar */
+@container (max-width: 600px) {
+  .cmp-error {
+    flex-basis: 100%;
+    order: -1;
+    margin-bottom: var(--bp-space-1);
+  }
+  .cmp-error + .cmp-send {
+    margin-left: auto;
+  }
+}
+.cmp-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  margin-left: -6px;
+}
+.cmp-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bp-space-3);
+  margin-left: auto;
+}
+.cmp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  white-space: nowrap;
+}
+.cmp-status[data-state="failed"] {
+  color: var(--bp-danger);
+}
+.cmp-status[data-state="unknown"] {
+  color: var(--bp-ink-2);
+}
+.cmp-status[data-state="sent"] {
+  color: var(--bp-resolved-ink);
+  animation: cmp-sent-in var(--bp-base) var(--bp-ease);
+}
+.cmp-status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+/* Sending: the spinner appears only after 300ms, so a quick send never flashes it. */
+.cmp-status-spin {
+  animation:
+    cmp-spin 0.9s linear infinite,
+    bp-fade var(--bp-fast) var(--bp-ease) 300ms backwards;
+}
+/* Sent: the green check (Resolved's colour) settles in with the word. */
+.cmp-status-mark {
+  color: var(--bp-resolved);
+  stroke-width: 2.5;
+  animation: cmp-mark-in var(--bp-base) var(--bp-ease);
+}
+@keyframes cmp-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes cmp-sent-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cmp-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still there after 300ms, just not turning. */
+  .cmp-status-spin {
+    animation: bp-fade 0ms linear 300ms backwards;
+  }
+}
+.cmp-retry {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--bp-accent-ink);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/*
+ * Behind New email when it opens as a dialog (phones, and the dev harness): the app stays in view,
+ * blurred. This is the one place the app blurs what's behind; nothing else dims or blurs.
+ */
+.cmp-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bp-ink) 10%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: bp-fade var(--bp-slow) var(--bp-ease);
+}
+.cmp-scrim[data-closing],
+.cmp-dialog[data-closing] {
+  pointer-events: none;
+}
+
+/* New email dialog: centred on desktop, a bottom sheet on phones */
+.cmp-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(86dvh, 860px);
+  transform: translate(-50%, -50%);
+  border-radius: var(--bp-radius-lg);
+  box-shadow: var(--bp-overlay);
+  outline: none;
+  animation: cmp-dialog-in var(--bp-base) var(--bp-ease);
+}
+@keyframes cmp-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes cmp-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+.cmp-dialog > .cmp {
+  min-height: 0;
+  overflow-y: auto;
+  box-shadow: none;
+}
+.cmp-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+  padding: var(--bp-space-4) var(--bp-space-3) var(--bp-space-1) var(--bp-space-4);
+}
+.cmp-dialog-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-sunk);
+  color: var(--bp-ink-2);
+}
+.cmp-dialog-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cmp-dialog-title {
+  flex: 1;
+  font-size: var(--bp-text-lg);
+  font-weight: var(--bp-weight-medium);
+}
+
+@media (hover: none), (max-width: 759px) {
+  .cmp-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  .cmp-subject-input {
+    font-size: 16px;
+  }
+  .cmp-fields,
+  .cmp-body,
+  .cmp-subject {
+    padding-left: var(--bp-space-3);
+    padding-right: var(--bp-space-3);
+  }
+  /*
+   * A sheet with rounded top corners, resting on the bottom edge. It leaves a clear band of the
+   * blurred app above it (120px on a 844px phone), rises into place, and slides back down on close
+   * (NewEmailComposer). Its header can be dragged down to close it.
+   */
+  .cmp-dialog {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: max(60dvh, calc(100dvh - env(safe-area-inset-top) - 120px));
+    max-height: none;
+    transform: none;
+    border-radius: var(--bp-radius-xl) var(--bp-radius-xl) 0 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    animation: cmp-sheet-in var(--bp-slow) var(--bp-ease);
+  }
+  /* The header is the handle: a grabber line above the title, and vertical drags go to the sheet. */
+  .cmp-dialog .cmp-dialog-head {
+    position: relative;
+    touch-action: none;
+  }
+  .cmp-dialog .cmp-dialog-head::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: var(--bp-radius-full);
+    background: var(--bp-line-strong);
+  }
+  .cmp-dialog > .cmp {
+    flex: 1;
+    border-radius: 0;
+  }
+  .cmp-dialog .cmp-body {
+    flex: 1;
+    align-content: start;
+  }
+  .cmp-dialog .cmp-dock {
+    border-radius: 0;
+  }
+  .cmp-dialog .cmp-footer {
+    padding-bottom: max(var(--bp-space-2), env(safe-area-inset-bottom));
+    background: var(--bp-surface);
+  }
+}
+
+/*
+ * Reply refused because someone else wrote first (409 with the conversation): what they wrote,
+ * then Review first or Send anyway, on a grey panel with the message in a white card.
+ */
+.cmp-conflict {
+  display: grid;
+  gap: var(--bp-space-2);
+  margin: var(--bp-space-3) var(--bp-space-4) 0;
+  padding: var(--bp-space-3) var(--bp-space-4);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-sunk);
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+}
+.cmp-conflict strong {
+  font-weight: var(--bp-weight-strong);
+}
+.cmp-conflict-msg {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--bp-space-3);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.cmp-conflict-who {
+  color: var(--bp-ink-2);
+  font-weight: var(--bp-weight-medium);
+  overflow-wrap: anywhere;
+}
+.cmp-conflict-who time {
+  color: var(--bp-muted);
+  font-weight: var(--bp-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.cmp-conflict-text {
+  max-height: 9.5em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cmp-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bp-space-2);
+}
+
+/* A line beside Send: fill-ins left (after a stopped send), or "Saved as …". */
+.cmp-inline-status {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  white-space: nowrap;
+}
+.cmp-inline-status:empty {
+  display: none;
+}
+/* Red like other send problems; orange belongs to Needs response. */
+.cmp-inline-status[data-tone="danger"] {
+  color: var(--bp-danger);
+  font-weight: var(--bp-weight-medium);
+}
+
+/* "Save as template": one inline row for the name, above the footer. */
+.cmp-save-tpl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bp-space-1) var(--bp-space-2);
+  padding: var(--bp-space-2) var(--bp-space-3) var(--bp-space-2) var(--bp-space-4);
+  border-top: 1px solid var(--bp-line);
+}
+.cmp-save-tpl-label {
+  color: var(--bp-ink-2);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.cmp-save-tpl-actions {
+  display: flex;
+  gap: var(--bp-space-1);
+}
+.cmp-save-tpl-note {
+  grid-column: 2 / -1;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.cmp-save-tpl-note[data-tone="danger"] {
+  color: var(--bp-danger);
+}
+@container (max-width: 600px) {
+  .cmp-save-tpl {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cmp-save-tpl-label {
+    grid-column: 1 / -1;
+  }
+  .cmp-save-tpl-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Editing a template inside the template picker */
+.cmp-tpl-edit {
+  display: grid;
+  gap: var(--bp-space-3);
+  padding: var(--bp-space-1);
+}
+.cmp-tpl-edit-head {
+  display: grid;
+  gap: 2px;
+}
+.cmp-tpl-edit-title {
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-strong);
+  text-wrap: balance;
+}
+.cmp-tpl-edit-text {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+/* Save and Cancel stay in view while the template is longer than the picker. */
+.cmp-tpl-edit .set-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--bp-space-2));
+  z-index: 1;
+  margin: 0 calc(-1 * var(--bp-space-3)) calc(-1 * var(--bp-space-2));
+  padding: var(--bp-space-2) var(--bp-space-3);
+  border-top: 1px solid var(--bp-line);
+  background: var(--bp-surface);
+}
+
+/* New email in the reading pane on a desktop: the reply box's card, with nothing dimmed around it. */
+.cmp-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--bp-space-6) var(--bp-gutter) var(--bp-space-5);
+  animation: bp-panel-in var(--bp-base) var(--bp-ease);
+}
+.cmp-pane > .cmp {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-width: var(--bp-measure);
+  margin: 0 auto;
+}
+.cmp-pane > .cmp:focus-within {
+  box-shadow: var(--bp-raise-focus);
+}

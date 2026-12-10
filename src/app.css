@@ -1,0 +1,584 @@
+/* App shell: page states, the rail (both sidebar styles), the phone sheet. Tokens only. */
+
+[hidden] {
+  display: none !important;
+}
+
+/* Page states: sign-in, no access, errors, not found (PageState.tsx) ----------- */
+/* The website's blue field: white lockup pinned at the top, white type, white buttons, the duck beside the words */
+.page-state {
+  --bp-focus: var(--bp-field-ink);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--bp-space-6);
+  min-height: 100dvh;
+  padding: calc(var(--bp-space-6) + env(safe-area-inset-top)) calc(var(--bp-space-8) + env(safe-area-inset-right))
+    calc(var(--bp-space-8) + env(safe-area-inset-bottom)) calc(var(--bp-space-8) + env(safe-area-inset-left));
+  background: var(--bp-field);
+  color: var(--bp-field-ink);
+}
+/* 40px tall; the 29px lockup starts 5px down so it sits on whole pixels */
+.page-state-head {
+  display: flex;
+  align-items: flex-start;
+  min-height: 40px;
+  padding-top: 5px;
+}
+/* Wide screens: the message on the left, the art on the right, the pair centred in the field */
+.page-state-body {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  justify-self: center;
+  gap: var(--bp-space-8);
+  width: min(100%, 920px);
+  padding-bottom: var(--bp-space-10);
+  animation: bp-panel-in var(--bp-base) var(--bp-ease);
+}
+.page-state[data-art="scene"] .page-state-body {
+  width: min(100%, 1120px);
+}
+/* The duck's island: 520 wide at 1440, never under 300 */
+.page-state-scene {
+  width: clamp(300px, 36vw, 520px);
+}
+.page-state-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--bp-space-4);
+}
+.page-state-text h1 {
+  max-width: 16ch;
+  font-size: var(--bp-text-display);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.page-state-text p {
+  max-width: 44ch;
+  font-size: var(--bp-text-lead);
+  line-height: 1.5;
+}
+.page-state-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-2);
+  margin-top: var(--bp-space-3);
+}
+.page-state-action .bp-btn {
+  min-height: 40px;
+  padding-inline: var(--bp-space-5);
+  text-decoration: none;
+}
+.page-state .bp-btn[data-variant="primary"] {
+  background: var(--bp-surface);
+  color: var(--bp-action);
+}
+.page-state .bp-btn[data-variant="secondary"] {
+  background: transparent;
+  color: var(--bp-field-ink);
+  box-shadow: inset 0 0 0 1px var(--bp-field-ink);
+}
+.page-state .text-danger {
+  color: var(--bp-field-ink);
+  font-weight: var(--bp-weight-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .page-state .bp-btn[data-variant="primary"]:hover {
+    background: var(--bp-selected);
+  }
+  .page-state .bp-btn[data-variant="secondary"]:hover {
+    background: var(--bp-field-hover);
+  }
+}
+/*
+ * Phone: the lockup stays at the top (centred). The heading, sentence and button, with the art
+ * directly under them (the walking island on the sign-in pages, the standing duck on the others),
+ * form one group centred in the field. The space above is a little smaller than the space below,
+ * so the group sits on the screen's optical centre rather than below it.
+ */
+@media (max-width: 759px) {
+  .page-state {
+    padding: calc(var(--bp-space-4) + env(safe-area-inset-top)) calc(var(--bp-space-4) + env(safe-area-inset-right))
+      calc(var(--bp-space-6) + env(safe-area-inset-bottom)) calc(var(--bp-space-4) + env(safe-area-inset-left));
+  }
+  .page-state-head {
+    justify-content: center;
+  }
+  .page-state-body,
+  .page-state[data-art="scene"] .page-state-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.5fr) auto auto minmax(0, 1fr);
+    justify-items: center;
+    align-self: stretch;
+    gap: var(--bp-space-8);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .page-state-text {
+    grid-row: 2;
+    justify-items: center;
+    width: 100%;
+    text-align: center;
+  }
+  .page-state-art {
+    grid-row: 3;
+  }
+  .page-state-art .bp-art {
+    width: 152px;
+  }
+  /* The island spans the column, up to 360 wide */
+  .page-state-scene {
+    width: min(100%, 360px);
+  }
+  .page-state-scene .bp-art {
+    width: 100%;
+  }
+  .page-state-action,
+  .page-state-action > *,
+  .page-state-action .bp-btn {
+    width: 100%;
+  }
+  .page-state-action .bp-btn {
+    min-height: 44px;
+  }
+}
+
+/* Loading (finishing sign-in, signing out, loading the account): the same blue field, the white mark */
+.page-loading {
+  --bp-focus: var(--bp-field-ink);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--bp-space-3);
+  min-height: 100dvh;
+  margin: 0;
+  padding: var(--bp-space-6) var(--bp-space-4);
+  background: var(--bp-field);
+  color: var(--bp-field-ink);
+}
+
+/* The lockup's left ink edge sits on the rail's content edge, the same x as New email and the mailbox rows */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.rail-brand {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Rail ------------------------------------------------------------------- */
+.rail {
+  display: flex;
+  flex-direction: column;
+  width: var(--bp-rail);
+  min-height: 0;
+  padding: var(--bp-space-5) var(--bp-space-3) var(--bp-space-3);
+  overflow-y: auto;
+}
+.rail[data-collapsed] {
+  align-items: center;
+  gap: var(--bp-space-1);
+  width: var(--bp-rail-icons);
+  padding: var(--bp-space-2) var(--bp-space-2) var(--bp-space-3);
+}
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bp-space-1);
+  min-height: 32px;
+  padding-left: var(--bp-space-1);
+}
+.rail[data-collapsed] .rail-head {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-2) 0;
+}
+.rail-compose {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 36px;
+  margin-top: var(--bp-space-5);
+  padding: 0 var(--bp-space-3);
+  border-radius: var(--bp-radius-row);
+  font-size: var(--bp-text-sm);
+}
+.rail-compose svg {
+  width: 18px;
+  height: 18px;
+}
+.rail-list,
+.rail-icons {
+  display: grid;
+  gap: var(--bp-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rail-compose + .rail-list {
+  margin-top: var(--bp-space-4);
+}
+.rail-label {
+  margin: var(--bp-space-4) 0 var(--bp-space-1);
+  padding: 0 var(--bp-space-3);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-regular);
+}
+.rail-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: var(--bp-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--bp-space-3);
+  border: 0;
+  border-radius: var(--bp-radius-row);
+  background: transparent;
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+  text-align: left;
+  transition: background-color var(--bp-fast) var(--bp-ease);
+}
+.rail-item[aria-current="page"] {
+  background: var(--bp-current);
+  font-weight: var(--bp-weight-medium);
+}
+.rail-item-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--bp-muted);
+}
+.rail-item-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.rail-item-icon .bp-status-glyph {
+  width: 16px;
+  height: 16px;
+}
+.rail-item-text {
+  display: grid;
+  min-width: 0;
+}
+.rail-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-item .bp-conn {
+  font-weight: var(--bp-weight-regular);
+}
+.rail-count {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.rail-item[aria-current="page"] .rail-count {
+  color: var(--bp-ink-2);
+}
+.rail-foot {
+  display: grid;
+  gap: var(--bp-space-2);
+  margin-top: auto;
+  padding-top: var(--bp-space-3);
+}
+.rail[data-collapsed] .rail-foot {
+  justify-items: center;
+}
+/* One quiet line when the mail on screen may be out of date */
+.rail-fresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--bp-space-2);
+  padding: 0 var(--bp-space-3);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+}
+.rail-fresh-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-placeholder);
+}
+.rail-fresh-retry {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bp-accent-ink);
+  font-size: inherit;
+  font-weight: var(--bp-weight-medium);
+}
+.rail-me {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  min-width: 0;
+}
+.rail-me .account-trigger {
+  flex: 1;
+  min-height: 44px;
+  gap: var(--bp-space-3);
+  padding: 0 var(--bp-space-1) 0 var(--bp-space-2);
+  border-radius: var(--bp-radius-row);
+}
+.rail-icon {
+  position: relative;
+}
+.rail-icon[aria-current="page"],
+.rail-mark-btn[data-state="open"] {
+  background: var(--bp-current);
+  color: var(--bp-ink);
+}
+.rail-icon .bp-mb-dot {
+  width: 10px;
+  height: 10px;
+}
+.rail-icon[data-inactive] .bp-mb-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--bp-mb-color, var(--bp-mb-other));
+}
+.rail-unread {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--bp-radius-full);
+  background: var(--bp-blue);
+  box-shadow: 0 0 0 2px var(--bp-ground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rail-item:not([aria-current="page"]):hover {
+    background: var(--bp-wash);
+  }
+  .rail-fresh-retry:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Account menu and switcher triggers */
+.account-trigger,
+.switcher-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--bp-space-2);
+  border: 0;
+  border-radius: var(--bp-radius-md);
+  background: transparent;
+  color: var(--bp-ink);
+  text-align: left;
+  transition: background-color var(--bp-fast) var(--bp-ease);
+}
+.account-trigger {
+  width: 100%;
+  font-weight: var(--bp-weight-medium);
+}
+.account-trigger > span:not(.bp-avatar) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switcher-trigger {
+  flex: 1;
+  margin-left: calc(-1 * var(--bp-space-1));
+  font-weight: var(--bp-weight-strong);
+}
+.account-trigger[data-state="open"],
+.switcher-trigger[data-state="open"] {
+  background: var(--bp-current);
+}
+.switcher-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--bp-ink-2);
+}
+.switcher-mark svg {
+  width: 16px;
+  height: 16px;
+}
+.switcher-mark .bp-mb-dot {
+  width: 10px;
+  height: 10px;
+}
+.switcher-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switcher-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--bp-muted);
+}
+.switcher-item-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+}
+svg.switcher-item-icon {
+  width: 15px;
+  height: 15px;
+}
+.switcher-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-label {
+  display: grid;
+  gap: 1px;
+}
+.account-label strong {
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+  font-weight: var(--bp-weight-medium);
+}
+@media (hover: hover) and (pointer: fine) {
+  .account-trigger:hover,
+  .switcher-trigger:hover {
+    background: var(--bp-wash);
+  }
+}
+
+/* Phone details: a page in place of the conversation, with Back. Nothing is dimmed behind it. */
+.thread-host {
+  display: contents;
+}
+.thread-host[hidden] {
+  display: none;
+}
+.details-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bp-surface);
+  animation: bp-push-in var(--bp-base) var(--bp-ease);
+}
+.details-page-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  min-height: var(--bp-bar);
+  padding: var(--bp-space-1) var(--bp-space-2);
+  border-bottom: 1px solid var(--bp-line);
+}
+.details-page-bar h2 {
+  font-size: var(--bp-text-md);
+}
+.details-page-body {
+  display: grid;
+  align-content: start;
+  gap: var(--bp-space-5);
+  flex: 1;
+  min-height: 0;
+  padding: var(--bp-space-4) var(--bp-space-4) calc(var(--bp-space-4) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.status-card {
+  display: grid;
+  gap: var(--bp-space-2);
+  padding: var(--bp-space-3);
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.status-card h3 {
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-medium);
+}
+.status-card-options {
+  display: grid;
+  gap: 2px;
+}
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+  min-height: 44px;
+  padding: 0 var(--bp-space-3);
+  border: 0;
+  border-radius: var(--bp-radius-md);
+  background: transparent;
+  color: var(--bp-ink);
+  font-size: var(--bp-text-sm);
+  text-align: left;
+}
+.status-option .bp-status-glyph {
+  width: 16px;
+  height: 16px;
+}
+.status-option[aria-pressed="true"] {
+  font-weight: var(--bp-weight-medium);
+}
+.status-option[aria-pressed="true"]::after {
+  content: "Current";
+  margin-left: auto;
+  color: var(--bp-muted);
+  font-size: var(--bp-text-xs);
+  font-weight: var(--bp-weight-regular);
+}
+.status-option[data-status="needs_response"][aria-pressed="true"] {
+  background: var(--bp-needs-tint);
+}
+.status-option[data-status="waiting"][aria-pressed="true"] {
+  background: var(--bp-waiting-tint);
+}
+.status-option[data-status="resolved"][aria-pressed="true"] {
+  background: var(--bp-resolved-tint);
+}
+.status-option:disabled {
+  opacity: 0.6;
+}
+
+/* A page pushed in from the right, as phone navigation does. */
+@keyframes bp-push-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+/* Phone: bigger targets (16px inputs are set in components.css) */
+@media (max-width: 759px) {
+  :root {
+    --bp-target: 40px;
+  }
+  .bp-input {
+    min-height: 40px;
+  }
+  .bp-btn {
+    min-height: 40px;
+  }
+}

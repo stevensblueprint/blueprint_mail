@@ -1,0 +1,304 @@
+/*
+ * Mascots: Byte (empty states, Byte.tsx) and the walking duck scene (sign-in, DuckScene.tsx).
+ *
+ * Only transform and opacity animate, each on its own element, so the drawing is painted once and
+ * the compositor runs the loops. Without a motion preference of "no-preference" nothing moves and
+ * each mascot is a composed still. Loops are calm: nothing on Byte repeats faster than every 5 s.
+ * Hidden tabs stop CSS animations on their own, so no script is needed.
+ *
+ * Art colours live in the .tsx files (sampled from the mascot files, like a raster's pixels);
+ * the shadow is ink from tokens.css.
+ */
+
+/* Byte ------------------------------------------------------------------------------------------- */
+.bp-byte {
+  position: relative;
+  display: block;
+  aspect-ratio: 357 / 456.66;
+  height: auto;
+  pointer-events: none;
+}
+.bp-byte-float,
+.bp-byte-tail,
+.bp-byte-curl,
+.bp-byte-drift {
+  position: absolute;
+  inset: 0;
+}
+.bp-byte-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Floats up and down by 3% of its height, a breath every 9.6 s */
+  .bp-byte-float {
+    animation: bp-byte-float 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  /* The tail sways about the waist; its top curl follows 0.8 s later, so the wisp ripples upward */
+  .bp-byte-tail {
+    animation: bp-byte-tail 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .bp-byte-curl {
+    animation: bp-byte-curl 3.2s cubic-bezier(0.37, 0, 0.63, 1) -5.6s infinite alternate;
+  }
+  /* The droplet drifts on two unrelated periods, so its loop never quite repeats */
+  .bp-byte-drift {
+    animation: bp-byte-drift-x 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .bp-byte-drop {
+    animation: bp-byte-drift-y 2.6s cubic-bezier(0.37, 0, 0.63, 1) -1.3s infinite alternate;
+  }
+  /* One blink every 6.2 s (190 ms closed and open) */
+  .bp-byte-eye {
+    animation: bp-byte-blink 6.2s linear infinite;
+  }
+}
+@keyframes bp-byte-float {
+  from {
+    transform: translateY(1.5%);
+  }
+  to {
+    transform: translateY(-1.5%);
+  }
+}
+@keyframes bp-byte-tail {
+  from {
+    transform: skewX(2deg) scaleY(1);
+  }
+  to {
+    transform: skewX(-2deg) scaleY(1.015);
+  }
+}
+@keyframes bp-byte-curl {
+  from {
+    transform: skewX(3deg);
+  }
+  to {
+    transform: skewX(-3deg);
+  }
+}
+@keyframes bp-byte-drift-x {
+  from {
+    transform: translateX(-2%);
+  }
+  to {
+    transform: translateX(2.5%);
+  }
+}
+@keyframes bp-byte-drift-y {
+  from {
+    transform: translateY(1.5%);
+  }
+  to {
+    transform: translateY(-2.5%);
+  }
+}
+@keyframes bp-byte-blink {
+  0%,
+  93% {
+    transform: scaleY(1);
+  }
+  94.5% {
+    transform: scaleY(0.1);
+  }
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* The duck scene ----------------------------------------------------------------------------------- */
+/* Box 440 x 200 (the ground's viewBox). The duck is 112 wide, starts with its beak at x 92 (the
+   mailbox) and stands on y 147, the middle of the island's top face. */
+.bp-duck-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 440 / 200;
+  pointer-events: none;
+}
+.bp-duck-ground {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bp-duck-walker {
+  position: absolute;
+  bottom: 26.5%;
+  left: 20.909%;
+  width: 25.455%;
+  /* The still (reduced motion): mid-island, facing the mailbox */
+  transform: translateX(68%);
+}
+.bp-duck-face,
+.bp-duck-step {
+  display: block;
+}
+/* Turns and rocks about the middle of its body (the base block's centre, 58.7% across the sprite),
+   so turning round swings the beak to the other side and leaves the body where it stood */
+.bp-duck-face {
+  transform-origin: 58.7% 50%;
+}
+.bp-duck-step {
+  transform-origin: 58.7% 100%;
+}
+.bp-duck-step img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.bp-duck-shadow {
+  position: absolute;
+  bottom: -4.5%;
+  left: 19.5%;
+  width: 78%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bp-ink) 38%, transparent), transparent);
+}
+
+/*
+ * One 14 s loop shared by four layers, all started together:
+ *   0.0 to 1.0   stands at the flowers, facing the mailbox
+ *   1.0 to 5.0   walks to the mailbox (8 steps of 0.5 s: rock 3deg and lift 3% each step)
+ *   5.4 to 6.15  pecks at the mailbox twice
+ *   6.6 to 6.9   hops, turning round at the top of the hop
+ *   7.4 to 11.4  walks back to the flowers
+ *  11.7 to 12.5  leans towards the flowers
+ *  12.6 to 12.9  hops and turns round again, then stands until the loop restarts
+ * Walk: linear (steady travel). Steps, pecks, hops: easeInOutSine. The flip: one frame (step-end).
+ * Generated from that timeline; keep the four in step when editing.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .bp-duck-walker {
+    animation: bp-duck-walk 14s linear infinite;
+  }
+  .bp-duck-face {
+    animation: bp-duck-face 14s linear infinite;
+  }
+  .bp-duck-step {
+    animation: bp-duck-step 14s linear infinite;
+  }
+  .bp-duck-shadow {
+    animation: bp-duck-shadow 14s linear infinite;
+  }
+}
+@keyframes bp-duck-walk {
+  0% { transform: translateX(113%); }
+  7.143% { transform: translateX(113%); }
+  35.714% { transform: translateX(0%); }
+  52.857% { transform: translateX(0%); }
+  81.429% { transform: translateX(113%); }
+  100% { transform: translateX(113%); }
+}
+@keyframes bp-duck-face {
+  0% { transform: scaleX(1); animation-timing-function: step-end; }
+  48.214% { transform: scaleX(-1); animation-timing-function: step-end; }
+  91.071% { transform: scaleX(1); animation-timing-function: step-end; }
+  100% { transform: scaleX(1); }
+}
+@keyframes bp-duck-step {
+  0% { transform: translateY(0%) rotate(0deg); }
+  7.143% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  8.929% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  10.714% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  12.5% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  14.286% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  16.071% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  17.857% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  19.643% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  21.429% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  23.214% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  25% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  26.786% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  28.571% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  30.357% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  32.143% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  33.929% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  35.714% { transform: translateY(0%) rotate(0deg); }
+  38.571% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  40% { transform: translateY(0%) rotate(-6deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  41.071% { transform: translateY(0%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  42.143% { transform: translateY(0%) rotate(-6deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  43.929% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  47.143% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  48.214% { transform: translateY(-5%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  49.286% { transform: translateY(0%) rotate(0deg); }
+  52.857% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  54.643% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  56.429% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  58.214% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  60% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  61.786% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  63.571% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  65.357% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  67.143% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  68.929% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  70.714% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  72.5% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  74.286% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  76.071% { transform: translateY(-3%) rotate(3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  77.857% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  79.643% { transform: translateY(-3%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  81.429% { transform: translateY(0%) rotate(0deg); }
+  83.571% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  85.714% { transform: translateY(0%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  87.5% { transform: translateY(0%) rotate(-3deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  89.286% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  90% { transform: translateY(0%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  91.071% { transform: translateY(-5%) rotate(0deg); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  92.143% { transform: translateY(0%) rotate(0deg); }
+  100% { transform: translateY(0%) rotate(0deg); }
+}
+@keyframes bp-duck-shadow {
+  0% { transform: scale(1); opacity: 1; }
+  7.143% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  8.929% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  10.714% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  12.5% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  14.286% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  16.071% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  17.857% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  19.643% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  21.429% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  23.214% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  25% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  26.786% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  28.571% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  30.357% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  32.143% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  33.929% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  35.714% { transform: scale(1); opacity: 1; }
+  47.143% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  48.214% { transform: scale(0.85); opacity: 0.65; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  49.286% { transform: scale(1); opacity: 1; }
+  52.857% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  54.643% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  56.429% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  58.214% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  60% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  61.786% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  63.571% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  65.357% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  67.143% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  68.929% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  70.714% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  72.5% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  74.286% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  76.071% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  77.857% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  79.643% { transform: scale(0.9); opacity: 0.75; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  81.429% { transform: scale(1); opacity: 1; }
+  90% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  91.071% { transform: scale(0.85); opacity: 0.65; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  92.143% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}

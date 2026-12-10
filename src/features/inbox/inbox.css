@@ -1,0 +1,290 @@
+/* Three-pane inbox layout and the list pane. Tokens only. */
+
+/* At 760px and wider, the app is framed on the blue background. */
+.inbox {
+  display: grid;
+  grid-template-columns: auto var(--bp-list) minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bp-ground);
+}
+@media (min-width: 760px) {
+  .inbox {
+    height: calc(100dvh - 2 * var(--bp-space-3));
+    margin: var(--bp-space-3);
+    border-radius: var(--bp-radius-xl);
+    box-shadow: var(--bp-raise);
+  }
+}
+@media (max-width: 1279px) {
+  .inbox {
+    --bp-list: 320px;
+  }
+}
+/* Settings share the shell: rail, then the settings screen (phones have no rail) */
+@media (min-width: 760px) {
+  .inbox[data-page="settings"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* List pane --------------------------------------------------------------- */
+.list-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--bp-line);
+  border-left: 1px solid var(--bp-line);
+  background: var(--bp-surface);
+}
+.list-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Title row: 64px, its text on the same 24px edge as the day labels and the rows' avatars */
+.list-title {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  height: 64px;
+  padding: var(--bp-space-5) var(--bp-space-3) 0 var(--bp-space-6);
+}
+.list-title h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--bp-text-md);
+  font-weight: var(--bp-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-title-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--bp-space-1);
+}
+.list-title h2 .switcher-trigger {
+  max-width: 100%;
+  margin-left: calc(-1 * var(--bp-space-2));
+  font-size: inherit;
+}
+.list-search {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  padding: var(--bp-space-2) var(--bp-space-3) 0 var(--bp-space-5);
+}
+.list-search .bp-search {
+  flex: 1;
+  min-width: 0;
+}
+.list-tabs {
+  min-width: 0;
+  margin-top: var(--bp-space-1);
+}
+/* 21px + the tab's 3px inset = labels on the 24px edge. No end padding: at 416px the five tabs
+   need the whole pane. The 320px pane scrolls anyway, so it keeps a little room after the last. */
+.list-tabs .bp-tabs {
+  padding: 0 0 0 21px;
+}
+@media (max-width: 1279px) {
+  .list-tabs .bp-tabs {
+    padding-right: var(--bp-space-2);
+  }
+}
+.list-scroll {
+  position: relative;
+  /* Its own stacking context, so a leaving row's copy (below) sits under the rows sliding over it. */
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--bp-space-2) var(--bp-space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.list-rows {
+  display: grid;
+  gap: var(--bp-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-pane .bp-section {
+  margin: 0;
+}
+
+.list-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--bp-space-3) 0;
+}
+.list-more .bp-notice {
+  width: 100%;
+}
+.list-inactive {
+  display: grid;
+  gap: var(--bp-space-3);
+  padding: var(--bp-space-4) var(--bp-space-3);
+}
+
+/* A row that just left the list, fading where it was while the rows below close the gap (listMotion.ts) */
+.list-ghost {
+  position: absolute;
+  z-index: -1;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+/* Skeleton rows: the same box as .bp-row (two 20px lines) */
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: var(--bp-radius-xs);
+  background: var(--bp-sunk);
+  animation: bp-skeleton 1.2s var(--bp-ease) infinite alternate;
+}
+.skeleton-row {
+  pointer-events: none;
+}
+.skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bp-radius-full);
+}
+.skeleton-lines {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+@keyframes bp-skeleton {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Thread pane ---------------------------------------------------------------- */
+.thread-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bp-surface);
+}
+.thread-empty {
+  display: grid;
+  place-items: center;
+  background: var(--bp-surface);
+}
+.thread-empty .bp-empty {
+  animation: bp-panel-in var(--bp-base) var(--bp-ease);
+}
+
+/* Day sections stay in view while the list scrolls */
+.list-pane .bp-section {
+  position: sticky;
+  top: calc(-1 * var(--bp-space-1));
+  z-index: 1;
+  background: var(--bp-surface);
+}
+/* Phone header: the mark stands in for the All mailboxes icon; a mailbox keeps its dot */
+.list-brand {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.inbox[data-phone] .list-title .switcher-mark:has(> svg) {
+  display: none;
+}
+
+/* Phone (<760px): one column, list first */
+@media (max-width: 759px) {
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .list-pane {
+    border: 0;
+  }
+  .list-title {
+    gap: var(--bp-space-2);
+    padding: var(--bp-space-4) var(--bp-space-3) var(--bp-space-2) var(--bp-space-4);
+  }
+  .list-title .bp-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .list-search {
+    padding: 0 var(--bp-space-3) var(--bp-space-2) var(--bp-space-4);
+  }
+  .list-tabs {
+    margin: 0 0 var(--bp-space-2);
+  }
+  .list-tabs .bp-tabs {
+    padding: 0 var(--bp-space-2) 0 13px;
+    box-shadow: none;
+  }
+  .list-scroll {
+    padding: var(--bp-space-1) var(--bp-space-1) calc(var(--bp-space-6) + env(safe-area-inset-bottom));
+  }
+  /* A wider gutter on touch: the dot's centre sits 10px in */
+  .list-scroll .bp-row {
+    --bp-row-gutter: 20px;
+    padding-right: var(--bp-space-4);
+  }
+}
+
+/* Phone: the list is a white sheet on the pale blue ground, under a header that sits on the ground */
+.inbox[data-phone],
+.inbox[data-phone] .list-pane {
+  background: var(--bp-frame-ground);
+}
+.inbox[data-phone] .list-head .bp-search .bp-input:not(:focus-visible) {
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.inbox[data-phone] .list-scroll {
+  border-radius: var(--bp-radius-xl) var(--bp-radius-xl) 0 0;
+  background: var(--bp-surface);
+  box-shadow: var(--bp-ring);
+}
+.inbox[data-phone] .list-pane .bp-section {
+  padding-left: var(--bp-space-5);
+}
+/* Phone thread: white, under its own bar */
+.inbox[data-phone] .thread-pane,
+.inbox[data-phone] .thread-state {
+  background: var(--bp-surface);
+}
+.inbox[data-phone] .settings-pane,
+.inbox[data-phone] .settings-bar {
+  background: var(--bp-frame-ground);
+}
+.inbox[data-phone] .settings-pane > :last-child {
+  min-height: calc(100% - var(--bp-bar));
+  margin: 0 var(--bp-space-2);
+  border-radius: var(--bp-radius-xl) var(--bp-radius-xl) 0 0;
+  box-shadow: var(--bp-ring);
+}
+
+/* Phone: "Could not refresh" / "offline" above rows that may be out of date */
+.list-freshness {
+  margin: var(--bp-space-2) var(--bp-space-2) var(--bp-space-1);
+}
+
+/* Settings while their code loads */
+.settings-loading {
+  padding: var(--bp-space-6);
+  color: var(--bp-muted);
+  font-size: var(--bp-text-sm);
+}

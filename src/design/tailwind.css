@@ -1,0 +1,108 @@
+/*
+ * Tailwind v4 bridge. tokens.css is the only place values are defined; this file maps
+ * Tailwind's theme names onto those variables, so `bg-surface`, `p-4`, `rounded-lg` and
+ * `text-sm` resolve to `var(--bp-*)`. `inline` makes each utility read the variable itself.
+ * Tailwind's own palette, fonts, radii, shadows and type scale are cleared, so a utility
+ * outside this map, such as bg-red-500, does not exist. Arbitrary values such as
+ * text-[#123456] still compile; AGENTS.md rules them out.
+ *
+ * Use it for layout glue (flex, grid, gap, padding, widths). Components keep their bp-
+ * classes in components.css, which is unlayered and so wins over utilities.
+ *
+ * This is `@import "tailwindcss"` without Tailwind's preflight: base.css already sets the
+ * element defaults, and preflight changed existing screens (measured on /design: <code>
+ * switched font and size). Class names are scanned from src/ only.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("..");
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-blue: var(--bp-blue);
+  --color-blue-light: var(--bp-blue-light);
+  --color-ground: var(--bp-ground);
+  --color-surface: var(--bp-surface);
+  --color-sunk: var(--bp-sunk);
+  --color-hover: var(--bp-hover);
+  --color-selected: var(--bp-selected);
+  --color-line: var(--bp-line);
+  --color-line-strong: var(--bp-line-strong);
+  --color-ink: var(--bp-ink);
+  --color-ink-2: var(--bp-ink-2);
+  --color-muted: var(--bp-muted);
+  --color-placeholder: var(--bp-placeholder);
+  --color-accent: var(--bp-accent);
+  --color-accent-ink: var(--bp-accent-ink);
+  --color-action: var(--bp-action);
+  --color-action-ink: var(--bp-action-ink);
+  --color-focus: var(--bp-focus);
+  --color-needs: var(--bp-needs);
+  --color-needs-ink: var(--bp-needs-ink);
+  --color-needs-tint: var(--bp-needs-tint);
+  --color-waiting: var(--bp-waiting);
+  --color-waiting-ink: var(--bp-waiting-ink);
+  --color-waiting-tint: var(--bp-waiting-tint);
+  --color-resolved: var(--bp-resolved);
+  --color-resolved-ink: var(--bp-resolved-ink);
+  --color-resolved-tint: var(--bp-resolved-tint);
+  --color-danger: var(--bp-danger);
+  --color-danger-tint: var(--bp-danger-tint);
+
+  /* Spacing: our scale is 4px steps, so p-1..p-10 equal --bp-space-1..10. */
+  --spacing: var(--bp-space-1);
+  --spacing-1: var(--bp-space-1);
+  --spacing-2: var(--bp-space-2);
+  --spacing-3: var(--bp-space-3);
+  --spacing-4: var(--bp-space-4);
+  --spacing-5: var(--bp-space-5);
+  --spacing-6: var(--bp-space-6);
+  --spacing-8: var(--bp-space-8);
+  --spacing-10: var(--bp-space-10);
+  --spacing-rail: var(--bp-rail);
+  --spacing-list: var(--bp-list);
+  --spacing-bar: var(--bp-bar);
+  --spacing-target: var(--bp-target);
+
+  --radius-*: initial;
+  --radius-xs: var(--bp-radius-xs);
+  --radius-sm: var(--bp-radius-sm);
+  --radius-md: var(--bp-radius-md);
+  --radius-lg: var(--bp-radius-lg);
+  --radius-full: var(--bp-radius-full);
+
+  --font-*: initial;
+  --font-sans: var(--bp-font);
+
+  --text-*: initial;
+  --text-xs: var(--bp-text-xs);
+  --text-sm: var(--bp-text-sm);
+  --text-md: var(--bp-text-md);
+  --text-lg: var(--bp-text-lg);
+  --text-xl: var(--bp-text-xl);
+
+  --font-weight-*: initial;
+  --font-weight-regular: var(--bp-weight-regular);
+  --font-weight-medium: var(--bp-weight-medium);
+  --font-weight-strong: var(--bp-weight-strong);
+
+  --leading-*: initial;
+  --leading-normal: var(--bp-leading);
+  --leading-tight: var(--bp-leading-tight);
+
+  --shadow-*: initial;
+  --shadow-ring: var(--bp-ring);
+  --shadow-raise: var(--bp-raise);
+  --shadow-overlay: var(--bp-overlay);
+
+  --ease-*: initial;
+  --ease-standard: var(--bp-ease);
+
+  /* Breakpoints match src/app/hooks.ts: phone below 760, icon rail below 1280, details from 1440. */
+  --breakpoint-*: initial;
+  --breakpoint-md: 760px;
+  --breakpoint-lg: 1280px;
+  --breakpoint-xl: 1440px;
+}

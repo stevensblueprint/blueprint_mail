@@ -1,0 +1,100 @@
+# Builds Blueprint Mail and publishes it to the mail web bucket behind CloudFront.
+# Configure deployment inputs under Settings > Secrets and variables > Actions > Variables.
+# None of them is a secret; README.md lists each one.
+name: Deploy mail web
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-mail-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_DIR: dist
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+      MAIL_WEB_BUCKET: ${{ vars.MAIL_WEB_BUCKET }}
+      MAIL_WEB_DISTRIBUTION_ID: ${{ vars.MAIL_WEB_DISTRIBUTION_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: API types match the backend contract
+        run: npm run api-types:check
+
+      - name: Third-party notices match the lockfile
+        run: npm run notices:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build site
+        env:
+          VITE_COGNITO_USER_POOL_ID: ${{ vars.VITE_COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.VITE_COGNITO_CLIENT_ID }}
+          VITE_COGNITO_DOMAIN: ${{ vars.VITE_COGNITO_DOMAIN }}
+        run: |
+          for name in VITE_COGNITO_USER_POOL_ID VITE_COGNITO_CLIENT_ID VITE_COGNITO_DOMAIN MAIL_WEB_BUCKET MAIL_WEB_DISTRIBUTION_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository variable $name is not set"; exit 1; fi
+          done
+          # The local dev sign-in must never reach production.
+          unset VITE_LOCAL_DEV_USER
+          npx vite build
+          # Licence files present; dev-only stress data and compose harness absent.
+          node scripts/check-dist.mjs "$BUILD_DIR"
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.MAIL_WEB_DEPLOY_ROLE_ARN }}
+          role-session-name: gh-deploy-mail-web
+
+      - name: Upload to S3
+        run: |
+          # Hashed assets can be cached forever.
+          aws s3 sync "$BUILD_DIR/assets" "s3://$MAIL_WEB_BUCKET/assets" \
+            --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          # Everything else, with --delete so removed files go away.
+          aws s3 sync "$BUILD_DIR" "s3://$MAIL_WEB_BUCKET" --delete \
+            --exclude "assets/*" --exclude "index.html" --only-show-errors
+          # index.html last, uncached, so it never points at assets that are not there yet.
+          aws s3 cp "$BUILD_DIR/index.html" "s3://$MAIL_WEB_BUCKET/index.html" \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8" --only-show-errors
+
+      - name: Remove stale assets
+        run: |
+          # Old hashed assets are removed only after the new index.html is live.
+          aws s3 sync "$BUILD_DIR/assets" "s3://$MAIL_WEB_BUCKET/assets" --delete --only-show-errors \
+            --cache-control "public, max-age=31536000, immutable"
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$MAIL_WEB_DISTRIBUTION_ID" \
+            --paths "/*"
