@@ -191,6 +191,8 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
   const tally = counts ? (scope === "all" ? counts.all : counts.byMailbox[scope]) : undefined;
   const detailsOpen = detailsPref ?? wide;
   const title = unknownScope ? "Mailbox not found" : scopeName(scope, me.mailboxes);
+  // The list names Trash itself: on a desktop no tab says so, and the sidebar may show only icons.
+  const listTitle = view === "trash" && !unknownScope ? (scope === "all" ? "Trash" : `Trash in ${title}`) : title;
   const selectedKey = newEmailPane ? undefined : open ? `${open.mailboxId}/${open.id}` : phone ? lastOpened : undefined;
 
   // The tab names what is on screen: the open conversation, else the view (or mailbox, on All).
@@ -296,7 +298,7 @@ export function InboxScreen({ me, page, slots }: { me: Me; page: ShellPage; slot
         </section>
       ) : (
         <ListPane
-          title={title}
+          title={listTitle}
           inactiveMailbox={inactive}
           mailboxes={me.mailboxes}
           view={view}

@@ -55,14 +55,17 @@ test("Move to Trash takes a conversation out of the inbox until someone restores
   await nav.getByRole("button", { name: "Trash" }).click();
   await expect(nav.getByRole("button", { name: "Trash" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("tab")).toHaveCount(0);
-  await expect(row).toBeVisible();
+  const trashList = page.getByRole("region", { name: "Trash" });
+  await expect(trashList.getByRole("heading", { name: "Trash" })).toBeVisible();
+  const trashedRow = trashList.getByRole("button", { name: new RegExp(subject) });
+  await expect(trashedRow).toBeVisible();
 
   const trash = await callApi<{ conversations: { subject: string; trashedAt?: string }[] }>("alice", "GET", "/conversations?view=trash");
   expect(trash.body.conversations.find((c) => c.subject === subject)?.trashedAt).toBeTruthy();
 
   await thread(page).getByRole("button", { name: "Restore" }).click();
   await expect(thread(page).getByText(/In Trash\./)).toHaveCount(0);
-  await expect(row).toHaveCount(0);
+  await expect(trashedRow).toHaveCount(0);
   await nav.getByRole("button", { name: /^All mailboxes/ }).click();
   await expect(row).toBeVisible();
 });
