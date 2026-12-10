@@ -125,7 +125,7 @@
   --bp-field-ink: #ffffff;
   /* Hover and pressed fills on the field darken it, so white text stays above 4.5:1 */
   --bp-field-hover: rgb(32 35 41 / 0.2);
-  /* The ground around the framed window, a pale wash of --bp-blue-light (index.html theme-color matches) */
+  /* The phone ground behind the list and settings sheets, a pale wash of --bp-blue-light (index.html theme-color matches) */
   --bp-frame-ground: #e3eef9;
 
   --bp-mark: #fff0a8;
@@ -161,7 +161,7 @@
   --bp-radius-md: 8px;
   --bp-radius-lg: 12px;
   --bp-radius-row: 10px; /* list rows, sidebar items, New email */
-  --bp-radius-xl: 16px; /* the framed window and the phone sheets */
+  --bp-radius-xl: 16px; /* the phone sheets and the compose window */
   --bp-radius-full: 999px;
 
   /* Elevation: resting panels use a hairline only */

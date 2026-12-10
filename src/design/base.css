@@ -11,14 +11,11 @@
   #root {
     height: 100%;
   }
-  /* The app frame's margin stays inside #root, so the page itself never scrolls by that much. */
-  #root {
-    display: flow-root;
-  }
 
+  /* Desktop: the rail's grey, matching index.html's desktop theme-color. Phones: the pale blue ground. */
   body {
     margin: 0;
-    background: var(--bp-frame-ground);
+    background: var(--bp-ground);
     color: var(--bp-ink);
     font-family: var(--bp-font);
     font-size: var(--bp-text-sm);
@@ -27,6 +24,11 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+  }
+  @media (max-width: 759px) {
+    body {
+      background: var(--bp-frame-ground);
+    }
   }
 
   h1,

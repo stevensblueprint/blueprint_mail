@@ -1,20 +1,12 @@
 /* Three-pane inbox layout and the list pane. Tokens only. */
 
-/* At 760px and wider, the app is framed on the blue background. */
+/* The app fills the window edge to edge: rail, list, conversation. */
 .inbox {
   display: grid;
   grid-template-columns: auto var(--bp-list) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
   background: var(--bp-ground);
-}
-@media (min-width: 760px) {
-  .inbox {
-    height: calc(100dvh - 2 * var(--bp-space-3));
-    margin: var(--bp-space-3);
-    border-radius: var(--bp-radius-xl);
-    box-shadow: var(--bp-raise);
-  }
 }
 @media (max-width: 1279px) {
   .inbox {
