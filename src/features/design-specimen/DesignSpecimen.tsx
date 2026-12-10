@@ -174,7 +174,7 @@ const SWATCHES: { group: string; tokens: { name: string; role: string }[] }[] = 
       { name: "--bp-blue-light", role: "Brand tint" },
       { name: "--bp-ink", role: "Primary text" },
       { name: "--bp-field", role: "Blue field: sign-in and full-page states (white text 5.4:1)" },
-      { name: "--bp-frame-ground", role: "Ground around the framed window" },
+      { name: "--bp-frame-ground", role: "Phone ground behind the list and settings sheets" },
     ],
   },
   {

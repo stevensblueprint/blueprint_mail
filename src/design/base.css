@@ -11,10 +11,6 @@
   #root {
     height: 100%;
   }
-  /* The app frame's margin stays inside #root, so the page itself never scrolls by that much. */
-  #root {
-    display: flow-root;
-  }
 
   body {
     margin: 0;
